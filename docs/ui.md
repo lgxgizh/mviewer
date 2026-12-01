@@ -10,6 +10,7 @@ slideshow, system light/dark switching, and a virtualized thumbnail scroll area.
 
 For what the product actually does, use:
 
+- [`NEWCOMER_GUIDE.md`](NEWCOMER_GUIDE.md) / [`NEWCOMER_GUIDE.zh_CN.md`](NEWCOMER_GUIDE.zh_CN.md) — a newcomer walkthrough of the main features.
 - [`USER_GUIDE.md`](USER_GUIDE.md) — the user-facing guide (browse / compare).
 - The in-app **F1** shortcut dialog — generated from the shipped keymap.
 - [`ROADMAP_PUBLIC.md`](ROADMAP_PUBLIC.md) — what shipped in which version.

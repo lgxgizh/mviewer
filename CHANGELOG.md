@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Documentation
+
+- Added a newcomer-oriented product walkthrough (`docs/NEWCOMER_GUIDE.zh_CN.md` and `docs/NEWCOMER_GUIDE.md`), with links from the README and the existing user guides.
+
 ## [1.0.237] - 2026-11-27
 
 ### Fixed — why `Ctrl+R` still blanked the thumbnail on a real setup

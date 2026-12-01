@@ -2,6 +2,8 @@
 
 [English](USER_GUIDE.md) | 简体中文
 
+第一次使用 MViewer？可先阅读[新人指南](NEWCOMER_GUIDE.zh_CN.md)，按功能走一遍主要界面。
+
 图像算法工程师专业视觉分析平台（Browse → Compare → Analyze → Report → Export → Workspace）。  
 应用内快捷访问：**帮助 → 使用说明**（界面语言为简体中文时显示中文版）。完整按键表：**F1**。
 
