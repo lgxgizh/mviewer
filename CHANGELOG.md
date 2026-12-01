@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.238] - 2026-12-01
+
 ### Changed
 
 #### Viewer, compare, and high-frequency input (P0)
