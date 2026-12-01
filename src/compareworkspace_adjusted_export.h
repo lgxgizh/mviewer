@@ -74,11 +74,11 @@ class CompareAdjustedExportJob final : public QObject
 
     /// Runs on the Analysis pool; touches nothing but its arguments and delivers
     /// through the owning thread's dispatcher.
-    static void finishAdjustAndEncode(const Request &request, ImageData pixels,
+    static void finishAdjustAndEncode(const Request &request, const ImageData &pixels,
                                       const TaskScheduler::TaskContext &context,
                                       uint64_t generation, const std::shared_ptr<Shared> &shared);
 
-    void launch(std::string sourcePath, int frameIndex, Request request);
+    void launch(const std::string &sourcePath, int frameIndex, const Request &request);
 
     std::weak_ptr<mviewer::core::AsyncLifetimeToken> m_lifetime;
     std::shared_ptr<Shared> m_shared;

@@ -437,6 +437,31 @@ bool CompareWorkspace::handleZoomCompareKey(QKeyEvent *event)
     return false;
 }
 
+bool CompareWorkspace::handleCompareSliderKey(QKeyEvent *event)
+{
+    const int key = event->key();
+    if (event->modifiers() != Qt::NoModifier)
+        return false;
+
+    // Diff threshold ± ( [ / ] ).
+    if ((key == Qt::Key_BracketLeft || key == Qt::Key_BracketRight) && d->thresholdSlider)
+    {
+        const int step = (key == Qt::Key_BracketRight) ? 5 : -5;
+        d->thresholdSlider->setValue(qBound(0, d->thresholdSlider->value() + step, 255));
+        event->accept();
+        return true;
+    }
+    // Overlay alpha ± ( , / . ).
+    if ((key == Qt::Key_Comma || key == Qt::Key_Period) && d->overlayAlphaSlider)
+    {
+        const int step = (key == Qt::Key_Period) ? 5 : -5;
+        d->overlayAlphaSlider->setValue(qBound(0, d->overlayAlphaSlider->value() + step, 100));
+        event->accept();
+        return true;
+    }
+    return false;
+}
+
 bool CompareWorkspace::handleAdvancedCompareKey(QKeyEvent *event)
 {
     const int key = event->key();
@@ -446,23 +471,9 @@ bool CompareWorkspace::handleAdvancedCompareKey(QKeyEvent *event)
 
     if (handleClipboardCompareKey(event))
         return true;
+    if (handleCompareSliderKey(event))
+        return true;
 
-    // Diff threshold ± ( [ / ] ).
-    if (plain && (key == Qt::Key_BracketLeft || key == Qt::Key_BracketRight) && d->thresholdSlider)
-    {
-        const int step = (key == Qt::Key_BracketRight) ? 5 : -5;
-        d->thresholdSlider->setValue(qBound(0, d->thresholdSlider->value() + step, 255));
-        event->accept();
-        return true;
-    }
-    // Overlay alpha ± ( , / . ).
-    if (plain && (key == Qt::Key_Comma || key == Qt::Key_Period) && d->overlayAlphaSlider)
-    {
-        const int step = (key == Qt::Key_Period) ? 5 : -5;
-        d->overlayAlphaSlider->setValue(qBound(0, d->overlayAlphaSlider->value() + step, 100));
-        event->accept();
-        return true;
-    }
     // M20: Ctrl+2 / Ctrl+4 / Ctrl+8 → named layout presets.
     if (ctrl && (key == Qt::Key_2 || key == Qt::Key_4 || key == Qt::Key_8))
     {
