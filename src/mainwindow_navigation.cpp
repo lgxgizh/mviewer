@@ -2,6 +2,10 @@
 #include "directorytree.h"
 #include "mainwindow_p.h"
 
+#include <QCheckBox>
+#include <QLineEdit>
+#include <QSpinBox>
+
 void MainWindow::navigate(int delta)
 {
     if (currentDir().isEmpty() || currentImagePath().isEmpty())
@@ -449,4 +453,31 @@ void MainWindow::applySharedSearchFilter()
     const bool recursive = m_searchRecursive && m_searchRecursive->isChecked();
     eachFilterPanel([text, recursive](ThumbnailPanel *panel)
                     { panel->setFilter(text, recursive); });
+}
+
+void MainWindow::clearTransientFilters()
+{
+    // Same fields as the "Clear Filters" button: search and EXIF filters, not
+    // the persisted file-type set (Reset Filters / clearAllFilters is weaker
+    // and does not touch camera / lens / ISO).
+    if (auto *cam = findChild<QLineEdit *>(QStringLiteral("cameraFilterEdit")))
+        cam->clear();
+    if (auto *lens = findChild<QLineEdit *>(QStringLiteral("lensFilterEdit")))
+        lens->clear();
+    if (auto *iso = findChild<QSpinBox *>(QStringLiteral("isoFilterSpin")))
+        iso->setValue(0);
+    if (m_searchEdit)
+        m_searchEdit->clear();
+    if (m_searchRecursive)
+        m_searchRecursive->setChecked(false);
+    if (m_searchMeta)
+        m_searchMeta->setChecked(false);
+    if (m_recentFilter)
+        m_recentFilter->setChecked(false);
+}
+
+void MainWindow::applyPythonScriptBoxes(const QStringList &boxes)
+{
+    if (m_imageViewer)
+        m_imageViewer->applyCvBoxes(boxes);
 }

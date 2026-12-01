@@ -297,6 +297,7 @@ add_library(mviewer_ui STATIC
     appstate.cpp
     imageviewer.cpp
     imageviewer_scope.cpp
+    imageviewer_escape.cpp
     imageviewer_annotate.cpp
     imageviewer_adjust.cpp
     imageviewer_colorchecker.cpp
@@ -421,6 +422,7 @@ add_library(mviewer_ui STATIC
     widgets/scopewidget.cpp
     widgets/displayadjustpanel.cpp
     widgets/displayadjustcontroller.cpp
+    widgets/paramspreview.cpp
     widgets/blindtestdialog.cpp
     widgets/pythonscriptdialog.cpp
     pluginsettings.cpp

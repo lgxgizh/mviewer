@@ -24,6 +24,8 @@ class CvOverlay
     /// Read `{"boxes": [[x, y, w, h, label], ...]}` in image coordinates.
     /// Returns false and fills `error` when the file cannot be read or parsed.
     bool loadFromJsonFile(const QString &path, QString *error);
+    /// Load boxes from the Python-bridge "x,y,w,h,label" strings.
+    int loadFromBoxStrings(const QStringList &boxes);
 
     void clear();
     bool isEmpty() const;

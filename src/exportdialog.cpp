@@ -250,8 +250,8 @@ void ExportDialog::buildMetadataSection(QVBoxLayout *root)
     auto *metaLay = new QFormLayout(metaBox);
     m_stripMetaCheck = new QCheckBox(tr("Strip Metadata (EXIF/ICC)"), this);
     m_stripMetaCheck->setChecked(true);
-    m_stripMetaCheck->setToolTip(tr("When re-encoding to original pixels, metadata is excluded by "
-                                    "default; this option records your explicit intent."));
+    m_stripMetaCheck->setToolTip(
+        tr("When checked, EXIF and ICC metadata are omitted from the exported file."));
     metaLay->addRow(m_stripMetaCheck);
     root->addWidget(metaBox);
 }
@@ -277,6 +277,8 @@ void ExportDialog::buildRenameSection(QVBoxLayout *root)
                                                                           : format);
     };
     connect(m_formatCombo, &QComboBox::currentIndexChanged, this, syncExtension);
+    connect(m_formatCombo, &QComboBox::currentIndexChanged, this,
+            [this]() { syncOptionalControls(); });
     syncExtension();
     m_renamePanel->loadSettings();
 }
@@ -317,7 +319,31 @@ void ExportDialog::buildButtonSection(QVBoxLayout *root)
     connect(m_renamePanel, &BatchRenamePanel::validityChanged, this,
             &ExportDialog::refreshExportButton);
     connect(m_modeCombo, &QComboBox::currentIndexChanged, this, &ExportDialog::refreshExportButton);
+    if (m_cropCheck)
+        connect(m_cropCheck, &QCheckBox::toggled, this, [this](bool) { syncOptionalControls(); });
+    if (m_watermarkEdit)
+        connect(m_watermarkEdit, &QLineEdit::textChanged, this,
+                [this](const QString &) { syncOptionalControls(); });
     refreshExportButton();
+}
+
+void ExportDialog::syncOptionalControls()
+{
+    const QString format = m_formatCombo ? m_formatCombo->currentData().toString() : QString();
+    const bool qualityFormat = format == QLatin1String("jpeg") || format == QLatin1String("webp");
+    if (m_qualitySpin)
+        m_qualitySpin->setEnabled(qualityFormat);
+    const bool cropOn = m_cropCheck && m_cropCheck->isChecked();
+    for (QSpinBox *spin : {m_cropX, m_cropY, m_cropW, m_cropH})
+    {
+        if (spin)
+            spin->setEnabled(cropOn);
+    }
+    const bool hasWatermark = m_watermarkEdit && !m_watermarkEdit->text().trimmed().isEmpty();
+    if (m_wmPosCombo)
+        m_wmPosCombo->setEnabled(hasWatermark);
+    if (m_wmOpacitySpin)
+        m_wmOpacitySpin->setEnabled(hasWatermark);
 }
 
 void ExportDialog::syncModeControls()
@@ -356,6 +382,7 @@ void ExportDialog::syncModeControls()
 void ExportDialog::refreshExportButton()
 {
     syncModeControls();
+    syncOptionalControls();
     const bool convert = m_modeCombo->currentData().toString() == QLatin1String("convert");
     if (!m_cancelFlag)
         m_exportBtn->setEnabled(!convert || m_renamePanel->isValid());

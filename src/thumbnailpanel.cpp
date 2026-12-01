@@ -140,7 +140,7 @@ void ThumbnailPanel::wireThumbnailPipeline()
         m_pipelineListenerToken = ThumbnailPipeline::instance().addResultFn(
             [alive, self](const std::string &p, int size, const ImageData &img)
             {
-                if (!alive->load() || !self)
+                if (!alive->load())
                     return;
                 QMetaObject::invokeMethod(
                     qApp,

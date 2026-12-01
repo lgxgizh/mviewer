@@ -268,8 +268,7 @@ void ImageViewer::contextMenuEvent(QContextMenuEvent *event)
     QAction *aSaveAs = menu.addAction(tr("Save As..."));
     QAction *aUsmCompare = menu.addAction(tr("USM Sharpen Compare(&U)... (Ctrl+U)"));
     QAction *aFullRaw = addRawDecodeAction(menu);
-    QAction *aRotateCW =
-        menu.addAction(tr("Rotate 90° Clockwise and Overwrite Original (Ctrl+R)"));
+    QAction *aRotateCW = menu.addAction(tr("Rotate 90° Clockwise and Overwrite Original (Ctrl+R)"));
     QAction *aRotateCCW =
         menu.addAction(tr("Rotate 90° Counterclockwise and Overwrite Original (Ctrl+Shift+R)"));
     QAction *aFlipH = menu.addAction(tr("Flip Horizontal and Overwrite Original (Ctrl+Shift+H)"));
@@ -538,7 +537,7 @@ bool ImageViewer::handleNavigationKey(int key)
 {
     if (key == Qt::Key_Left || key == Qt::Key_PageUp || key == Qt::Key_Backspace)
         emit requestPrev();
-    else if (key == Qt::Key_Right || key == Qt::Key_PageDown || key == Qt::Key_Space)
+    else if (key == Qt::Key_Right || key == Qt::Key_PageDown)
         emit requestNext();
     else
         return false;
@@ -592,29 +591,23 @@ bool ImageViewer::handleModeKey(int key, Qt::KeyboardModifiers modifiers)
         restoreRemovedAnnotation();
         return true;
     }
-    // L draws a line profile; W opens the scopes and then cycles their mode.
+    // L draws a line profile; W / Shift+W are handled in handleScopeKey.
     if (key == Qt::Key_L && modifiers == Qt::NoModifier)
     {
         setProfileMode(!d->profile.mode);
         emit statusMessageRequested(d->profile.mode ? tr("Line profile: drag a line on the image")
-                                                  : tr("Line profile off"));
+                                                    : tr("Line profile off"));
         return true;
     }
-    if (key == Qt::Key_W && modifiers == Qt::NoModifier)
-    {
-        if (!d->scope.visible)
-            setScopesVisible(true);
-        else
-            cycleScopeMode();
+    if (handleScopeKey(key, modifiers))
         return true;
-    }
     // A draws review markup; T drops a text label at the cursor.
     if (key == Qt::Key_A && modifiers == Qt::NoModifier)
     {
         setAnnotateMode(!d->annotate.mode);
         emit statusMessageRequested(
             d->annotate.mode ? tr("Annotate: drag a box, Shift+drag an arrow, right-click deletes")
-                           : tr("Annotate off"));
+                             : tr("Annotate off"));
         return true;
     }
     if (key == Qt::Key_T && modifiers == Qt::NoModifier)
@@ -669,18 +662,6 @@ bool ImageViewer::dismissOpenMetadata()
         }
     }
     return dismissed;
-}
-
-bool ImageViewer::handleViewerEscape()
-{
-    // Slideshow is stopped earlier. A real drag is next, then metadata the user
-    if (clearRealSelectionForEscape())
-        return true;
-    if (dismissOpenMetadata())
-        return true;
-    exitFullscreenForClose();
-    close();
-    return true;
 }
 
 void ImageViewer::revealInExplorer()

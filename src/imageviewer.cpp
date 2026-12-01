@@ -13,10 +13,11 @@
 #include "core/render/ZoomPercent.h"
 #include "core/trace/Trace.h"
 #include "gpu/GlOwnerContext.h"
-#include "widgets/displayadjustcontroller.h"
 #include "gpu/GpuTileUploader.h"
 #include "gpu/ImageBlitterShader.h"
+#include "widgets/displayadjustcontroller.h"
 
+#include "core/render/WheelZoom.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QCloseEvent>
@@ -43,9 +44,7 @@
 const double kZoomStep = 1.15;
 
 ImageViewer::ImageViewer(QWidget *parent)
-    : QOpenGLWidget(parent),
-      m_tileRequests(m_tileCache),
-      m_overlayRequests(m_overlayCache),
+    : QOpenGLWidget(parent), m_tileRequests(m_tileCache), m_overlayRequests(m_overlayCache),
       d(std::make_unique<Private>())
 {
     m_lifetime = mviewer::core::AsyncLifetimeToken::create();
@@ -145,6 +144,7 @@ void ImageViewer::setProvisionalImage(const QString &path, const QImage &image,
         clearLoadedGpu();
     }
     m_currentPath = path;
+    ensureAnnotationsForCurrentPath();
     releaseColdMips(previousPath);
     m_provisionalPath = path;
     m_transitionImage = QImage();
@@ -540,13 +540,11 @@ void ImageViewer::wheelEvent(QWheelEvent *event)
     m_view.screenW = width();
     m_view.screenH = height();
     const QPointF mouse = event->position();
-    // A precision trackpad often reports pixelDelta with a zero angleDelta.
-    // Treating that as "not positive" zoomed out on every tick.
-    const int delta =
-        event->angleDelta().y() != 0 ? event->angleDelta().y() : event->pixelDelta().y();
-    if (delta == 0)
+    // Precision trackpads report many small angle/pixel deltas; scale by
+    // magnitude so a light flick is not a full kZoomStep per tick.
+    const double factor = mviewer::ui::wheelZoomFactor(event, kZoomStep);
+    if (factor == 1.0)
         return;
-    const double factor = delta > 0 ? kZoomStep : 1.0 / kZoomStep;
     m_view.zoomAt(mouse.x(), mouse.y(), factor);
     advanceViewportRevision();
     m_fitMode = false;

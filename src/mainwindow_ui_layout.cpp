@@ -255,18 +255,7 @@ void MainWindow::buildAdvancedFilterControls(QWidget *sortBar, QHBoxLayout *sort
 
     // Clear Filters resets the transient filters only; the file type set is
     // a persisted browse preference (RAW hidden by default) and stays.
-    connect(clearFilters, &QPushButton::clicked, this,
-            [camEdit, lensEdit, isoSpin, this]()
-            {
-                camEdit->clear();
-                lensEdit->clear();
-                isoSpin->setValue(0);
-                m_searchEdit->clear();
-                m_searchRecursive->setChecked(false);
-                m_searchMeta->setChecked(false);
-                if (m_recentFilter)
-                    m_recentFilter->setChecked(false);
-            });
+    connect(clearFilters, &QPushButton::clicked, this, &MainWindow::clearTransientFilters);
 }
 
 void MainWindow::buildSearchControls(QWidget *sortBar, QHBoxLayout *sortLayout,

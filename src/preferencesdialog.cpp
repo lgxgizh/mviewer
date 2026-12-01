@@ -154,6 +154,9 @@ QWidget *PreferencesDialog::buildGeneralTab(QSettings &s)
     gl->addRow(m_confirmModifyFile);
 
     m_gpuAcceleration = new QCheckBox(tr("Enable GPU hardware-accelerated rendering"));
+    m_gpuAcceleration->setToolTip(
+        tr("Takes effect after saving preferences, without restarting. "
+           "The MVIEWER_GPU environment variable still overrides this setting."));
     m_gpuAcceleration->setChecked(s.value("gpuAcceleration", true).toBool());
     gl->addRow(m_gpuAcceleration);
 
@@ -257,6 +260,7 @@ QWidget *PreferencesDialog::buildAnalysisTab(QSettings &s)
     m_analysisOverlay->addItem(tr("G Channel"), 4);
     m_analysisOverlay->addItem(tr("B Channel"), 5);
     m_analysisOverlay->addItem(tr("Y Luminance"), 6);
+    m_analysisOverlay->addItem(tr("V Channel"), 7);
     const int ovIdx = m_analysisOverlay->findData(s.value("defaultAnalysisOverlay", 0).toInt());
     m_analysisOverlay->setCurrentIndex(ovIdx >= 0 ? ovIdx : 0);
     al->addRow(tr("Default analysis overlay"), m_analysisOverlay);

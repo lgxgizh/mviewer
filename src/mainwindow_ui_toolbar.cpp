@@ -14,6 +14,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLayout>
+#include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QResizeEvent>
@@ -21,6 +22,7 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <functional>
 #include <utility>
 
@@ -46,13 +48,26 @@ class TrailingClusterPin final : public QObject
     {
         if (!m_bar || !m_cluster)
             return;
-        const QSize hint = m_cluster->sizeHint();
         constexpr int kEdge = 8;
+        constexpr int kFullSearch = 210;
+        constexpr int kMinSearch = 96;
+        if (auto *search = m_cluster->findChild<QLineEdit *>(QStringLiteral("searchEdit")))
+        {
+            const int other = m_cluster->sizeHint().width() - search->width();
+            const int available = m_bar->width() - kEdge;
+            const int searchW = std::clamp(available - other, kMinSearch, kFullSearch);
+            if (search->width() != searchW)
+                search->setFixedWidth(searchW);
+        }
+        const QSize hint = m_cluster->sizeHint();
         const int reserve = hint.width() + kEdge;
         if (m_bar->contentsMargins() != QMargins(0, 0, reserve, 0))
             m_bar->setContentsMargins(0, 0, reserve, 0);
         const int y = qMax(0, (m_bar->height() - hint.height()) / 2);
-        m_cluster->setGeometry(m_bar->width() - reserve, y, hint.width(), hint.height());
+        const int x = qMax(0, m_bar->width() - reserve);
+        const int width =
+            (x + hint.width() > m_bar->width()) ? qMax(0, m_bar->width() - x) : hint.width();
+        m_cluster->setGeometry(x, y, width, hint.height());
         m_cluster->raise();
     }
 

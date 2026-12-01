@@ -17,6 +17,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <atomic>
+#include <cstdint>
 #include <functional>
 #include <mutex>
 
@@ -58,6 +60,8 @@ class PythonScriptRunner
         std::function<void(const PythonScriptResult &result, const QString &error)>;
     void runAsync(const QString &scriptPath, const QJsonObject &request, QObject *context,
                   ScriptCompletion completion, int timeoutMs = 30000);
+    /// Ask the in-flight run() to kill its process. Safe from any thread.
+    void cancelCurrent();
 
     /// True when the path looks like a Python script we are willing to run.
     static bool isScriptPath(const QString &path);
@@ -69,6 +73,8 @@ class PythonScriptRunner
     // calls used to race on the cached m_interpreter.
     mutable std::mutex m_mutex;
     QString m_interpreter;
+    std::atomic<std::uint64_t> m_runSerial{0};
+    std::atomic<bool> m_cancelRequested{false};
 };
 
 } // namespace mviewer::application

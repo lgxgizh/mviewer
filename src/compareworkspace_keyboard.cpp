@@ -2,6 +2,7 @@
 #include "compareworkspace_p.h"
 #include "compareworkspace_shortcuts.h"
 #include "shortcutdigits.h"
+#include "widgets/displayadjustpanel.h"
 
 #include <QCoreApplication>
 #include <QCursor>
@@ -79,7 +80,22 @@ bool CompareWorkspace::handleBasicCompareEscape(QKeyEvent *event)
         showCompareStatus(tr("Restored the image from before the temporary switch"));
         return true;
     }
-    if (!m_lastSelection.isEmpty())
+    if (QWidget *host = window())
+    {
+        if (auto *panel = host->findChild<mviewer::ui::DisplayAdjustPanel *>())
+        {
+            if (panel->isVisible())
+            {
+                panel->requestClose();
+                showCompareStatus(tr("Display adjust closed, press Esc again to exit"));
+                return true;
+            }
+        }
+    }
+    const bool hasPaneRoi =
+        std::any_of(m_cellViews.begin(), m_cellViews.end(),
+                    [](RawImageView *view) { return view && !view->selection().isEmpty(); });
+    if (hasPaneRoi || !m_lastSelection.isEmpty())
     {
         clearROI();
         showCompareStatus(tr("Selection cleared, press Esc again to exit"));

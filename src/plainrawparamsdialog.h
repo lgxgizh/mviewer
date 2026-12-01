@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/image/rawplain/PlainRawFormat.h"
+#include "widgets/paramspreview.h"
 
 #include <QDialog>
 #include <QString>
@@ -30,6 +31,7 @@ class PlainRawParamsDialog : public QDialog
     bool canAccept() const;
     // When false, a file larger than the frame is refused until the user
     // edits width or height. Default true, so existing callers stay trusted.
+    void setSourcePath(const QString &path);
     void setSizeTrusted(bool trusted);
     // e.g. "4096x3072, 16-bit LSB container: 25165824 bytes expected, file has
     // 25165824 bytes (match)"; names the mismatch when the size differs.
@@ -46,6 +48,7 @@ class PlainRawParamsDialog : public QDialog
   private slots:
     void updateSummary();
     void useDefaults();
+    void schedulePreview();
 
   private:
     bool largerSizeConfirmed() const;
@@ -58,6 +61,9 @@ class PlainRawParamsDialog : public QDialog
     std::vector<mviewer::core::rawplain::Params> m_guesses;
     PlainRawParamsEditor *m_editor = nullptr;
     QLabel *m_summary = nullptr;
+    QLabel *m_preview = nullptr;
+    QString m_sourcePath;
+    mviewer::ui::ParamsPreview m_previewJob;
     QListWidget *m_guessList = nullptr;
     QDialogButtonBox *m_buttons = nullptr;
 };

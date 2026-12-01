@@ -38,15 +38,14 @@ void CompareAdjustedExportJob::finishAdjustAndEncode(const Request &request,
     if (stopped())
         return;
     if (out.isNull())
-        failure = QStringLiteral("Export failed: adjustment processing failed");
+        failure = tr("Export failed: adjustment processing failed");
     else if (!Encoder::encode(out, request.outPath))
-        failure = QStringLiteral("Export failed: cannot write file");
+        failure = tr("Export failed: cannot write file");
     if (stopped())
         return;
-    const QString text =
-        failure.isEmpty()
-            ? QStringLiteral("Tuning result exported: %1").arg(exportedName(request.outPath))
-            : failure;
+    const QString text = failure.isEmpty()
+                             ? tr("Tuning result exported: %1").arg(exportedName(request.outPath))
+                             : failure;
     const int msec = failure.isEmpty() ? 5000 : 6000;
     mvcore::postToMainThread(
         [shared, generation, text, msec]()
@@ -129,9 +128,10 @@ void CompareAdjustedExportJob::launch(const std::string &sourcePath, int frameIn
                     if (!decoded)
                     {
                         if (shared->status)
-                            shared->status(QStringLiteral("Export failed: unable to decode the "
-                                                          "full-resolution image"),
-                                           6000);
+                            shared->status(
+                                CompareAdjustedExportJob::tr("Export failed: unable to decode the "
+                                                             "full-resolution image"),
+                                6000);
                         return;
                     }
                     TaskScheduler::TaskHandle task = TaskScheduler::instance().submit(
@@ -141,9 +141,9 @@ void CompareAdjustedExportJob::launch(const std::string &sourcePath, int frameIn
                     if (!task)
                     {
                         if (shared->status)
-                            shared->status(
-                                QStringLiteral("Export failed: adjustment processing failed"),
-                                6000);
+                            shared->status(CompareAdjustedExportJob::tr(
+                                               "Export failed: adjustment processing failed"),
+                                           6000);
                         return;
                     }
                     // Registering the handle mutates job state, so it stays here on
@@ -167,9 +167,10 @@ void CompareAdjustedExportJob::launch(const std::string &sourcePath, int frameIn
                     shared->generation.load(std::memory_order_acquire) != generation)
                     return;
                 if (shared->status)
-                    shared->status(QStringLiteral("Export failed: unable to decode the "
-                                                  "full-resolution image"),
-                                   6000);
+                    shared->status(
+                        CompareAdjustedExportJob::tr("Export failed: unable to decode the "
+                                                     "full-resolution image"),
+                        6000);
             });
 }
 

@@ -426,6 +426,7 @@ class MainWindow : public QMainWindow
     void importSessionPackage();
     // Report feature 9: run a user-supplied Python script on the current image.
     void openPythonScript();
+    void applyPythonScriptBoxes(const QStringList &boxes);
     PythonScriptDialog *m_pythonScriptDialog = nullptr;
     void openUsmCompare(const QString &path = {});
     // ADR 032 (mainwindow_yuv.cpp): raw .yuv parameter dialog and load-failure hint.
@@ -498,6 +499,9 @@ class MainWindow : public QMainWindow
         nullptr; // gallery empty-folder hint (objectName: emptyFolderLabel)
     QTimer *m_emptyFolderTimer = nullptr;    // defers the hint past the pre-scan zero
     QPushButton *m_emptyStateOpen = nullptr; // empty-state "open folder" (emptyStateOpenButton)
+    QPushButton *m_emptyStateOpenFile = nullptr;
+    QPushButton *m_emptyStateRecent = nullptr;
+    QPushButton *m_emptyFolderClear = nullptr;
     PreviewPanel *m_previewPanel = nullptr;
 
     AnalysisPanel *m_analysisPanel = nullptr;
@@ -660,6 +664,7 @@ class MainWindow : public QMainWindow
     void onSearchMetaToggled(bool on);
     // P3 tail: shortcuts for color label / reject / pick on the current image.
     void clearAllFilters();
+    void clearTransientFilters();
     void resetFiltersOnFolderChange();
 
     // M19: UI models — single source of truth for Current / Selection /

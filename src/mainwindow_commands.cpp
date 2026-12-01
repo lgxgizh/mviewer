@@ -692,6 +692,8 @@ void MainWindow::openPythonScript()
         m_pythonScriptDialog->setAttribute(Qt::WA_DeleteOnClose);
         connect(m_pythonScriptDialog, &QDialog::destroyed, this,
                 [this]() { m_pythonScriptDialog = nullptr; });
+        connect(m_pythonScriptDialog, &PythonScriptDialog::applyBoxesRequested, this,
+                &MainWindow::applyPythonScriptBoxes);
     }
     m_pythonScriptDialog->setImagePath(currentImagePath());
     m_pythonScriptDialog->show();

@@ -1,5 +1,5 @@
 // Viewer line-profile and video-scope tooling:
-//  * W shows the scope panel, and further presses cycle its mode;
+//  * W shows the scope panel, further presses cycle its mode, then close;
 //  * L arms the line profile and a drag commits a line in image coordinates.
 #include "imageviewer.h"
 #include "widgets/scopewidget.h"
@@ -102,6 +102,14 @@ int main(int argc, char **argv)
     viewer.cycleScopeMode();
     pump(10);
     CHECK(scope->mode() == ScopeWidget::Mode::Vectorscope, "cycling switches to the vectorscope");
+    viewer.cycleScopeMode();
+    pump(10);
+    CHECK(!viewer.isScopesVisible(), "a further cycle closes the scopes");
+    viewer.setScopesVisible(true);
+    pump(10);
+    scope = viewer.findChild<ScopeWidget *>();
+    CHECK(scope != nullptr && scope->isVisible(),
+          "scopes can be shown again after the close state");
 
     // A committed drag turns the panel into the line profile.
     viewer.setProfileMode(true);

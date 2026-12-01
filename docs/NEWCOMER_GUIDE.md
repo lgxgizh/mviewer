@@ -96,7 +96,7 @@ This path covers a typical first session: open a folder, view a large image, com
    Press **Ctrl+O** (**File → Open Folder...**), or drop a folder onto the window. Thumbnails load asynchronously.
 
 2. **View one image large**  
-   Click to select it, check the left preview, then double-click or press **Enter** to open the viewer. Scroll to zoom; double-click toggles “Fit to Window” and 100% actual size. Move the pointer over the image to read coordinates and color in the status bar or in the analysis panel’s pixel inspector. **Esc** closes the viewer.
+   Click to select it, check the left preview, then double-click or press **Enter** to open the viewer. Scroll to zoom; double-click toggles “Fit to Window” and 100% actual size. Move the pointer over the image to read coordinates and color in the status bar or in the analysis panel’s pixel inspector. **Esc** leaves the current tool or floating panel first, then closes the viewer.
 
 3. **Compare two images**  
    Back in the main window, **Ctrl+click** two images in the gallery (up to 8), then press **P** or **C** (**View → Compare Mode**), or choose **Compare** from the context menu. With fewer than two images, the status bar explains why; nothing fails silently.
@@ -196,7 +196,7 @@ The viewer is a separate window. Besides zoom and paging, it offers channel isol
 - **View → Zoom Presets**: 50%, 100% (Actual Size), 200%, 400%, 800% (Pixel Grid).
 - **View → Pixel Grid** shows the inspection grid at 800% and above.
 - **Ctrl+L** (viewer context menu “Lock Zoom Ratio”) locks the zoom.
-- **F11** toggles full screen; **Esc** leaves full screen, closes the info overlay, or closes the viewer.
+- **F11** toggles full screen; **Esc** leaves the current tool (annotate, line profile, box select), then closes Display Adjust / scopes / the FFT spectrum, then clears a ROI, then closes the info overlay, leaves full screen, or closes the viewer.
 
 ### Channels, zebra, and false color
 
@@ -207,7 +207,7 @@ From the viewer context menu, or **Shift+1…6**:
 - **Shift+5**: luminance Y
 - **Shift+6**: HSV-V (value)
 
-The same menu has over/underexposure **zebra** and **False Color** for clipping checks. **Tools → Analysis Overlay / Scopes...** opens a dialog to pick the overlay and the zebra threshold. Defaults live on the Analyze page of Preferences. Compare also supports **Shift+1…6**.
+The same menu has over/underexposure **zebra** and **False Color** for clipping checks. **Tools → Analysis Overlay / Scopes...** opens a dialog to pick the overlay and the zebra threshold. Defaults live on the Analyze page of Preferences. Compare also supports **Shift+1…6** (R/G/B/Y/V).
 
 ### Display Adjust
 
@@ -226,8 +226,8 @@ These adjustments affect the display only; they are not written to the file. In 
 All of these are on the viewer context menu; some have shortcuts:
 
 - **Line Profile (L)**: drag a line to plot R/G/B/luminance along it.
-- **Scopes (W)**: luma waveform / RGB parade / vectorscope.
-- **Annotate (A)**: drag a box; **Shift-drag** draws an arrow; right-click deletes. **Add Text Label (T)** adds text.
+- **Scopes (W)**: luma waveform / RGB parade / vectorscope; further presses cycle then close. **Shift+W** closes immediately.
+- **Annotate (A)**: drag a box; **Shift-drag** draws an arrow; right-click deletes. **Add Text Label (T)** adds text. Saved annotations stay visible after you leave A, and a corner badge shows the count.
 - **Export Review Image…**: burns annotations into an exported image.
 - **Color Checker dE00…**: computes ColorChecker ΔE00.
 - **A/B Blind Test…**: compare without knowing which image is A or B.
@@ -282,7 +282,7 @@ Overlay opacity and checkerboard size sliders appear with their mode. **,** / **
 - **Alt+R** toggles synced rotate / flip (when checked, it applies to all compare images).
 - Hold **1–8** to preview image N in the pane under the pointer; release to restore. Layout presets are **Ctrl+2 / Ctrl+4 / Ctrl+8**. **Ctrl+1** is 100% actual size; **0** / **Ctrl+0** / **F** fit the window. When **Uniform Pixel Scale** is checked, every pane fits at the same scale.
 - **I** toggles the Compare sidebar. **?** shows the hint strip at the bottom.
-- **Esc** clears the ROI first, then exits Compare on a second press.
+- **Esc** closes Display Adjust first (if open), then clears any ROI — including unsynced per-pane boxes — then exits Compare on a further press.
 
 ### Rotate, flip, and adjust in Compare are previews
 

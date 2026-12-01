@@ -79,6 +79,7 @@ class ExportDialog : public QDialog
     void refreshExportButton();
     // Report inventory and clipboard modes ignore image-transform controls.
     void syncModeControls();
+    void syncOptionalControls();
 
     ImageData applyResize(const ImageData &d) const;
     ImageData applyWatermark(const ImageData &d) const;

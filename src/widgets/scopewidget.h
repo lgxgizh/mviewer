@@ -4,6 +4,8 @@
 #include <QLineF>
 #include <QWidget>
 
+class QToolButton;
+
 namespace mviewer::ui
 {
 
@@ -50,8 +52,12 @@ class ScopeWidget : public QWidget
 
     static QString modeLabel(Mode mode);
 
+  signals:
+    void closeRequested();
+
   protected:
     void paintEvent(QPaintEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 
   private:
     void paintLineProfile(QPainter &p, const QRectF &target) const;
@@ -60,6 +66,9 @@ class ScopeWidget : public QWidget
 
     /// Sample at most `maxSamples` pixels along the line, nearest neighbour.
     QVector<QPoint> sampleLinePoints(int maxSamples) const;
+    void placeCloseButton();
+
+    QToolButton *m_close = nullptr;
 
     QImage m_image;
     Mode m_mode = Mode::LumaWaveform;

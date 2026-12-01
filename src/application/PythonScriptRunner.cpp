@@ -157,19 +157,33 @@ PythonScriptResult PythonScriptRunner::run(const QString &scriptPath, const QJso
         env.remove(key);
     process.setProcessEnvironment(env);
     process.setProcessChannelMode(QProcess::SeparateChannels);
+    const std::uint64_t serial = ++m_runSerial;
+    m_cancelRequested.store(false, std::memory_order_release);
     process.start();
     if (!process.waitForStarted(timeoutMs))
     {
         error = QStringLiteral("the script did not start");
         return result;
     }
-    if (!process.waitForFinished(timeoutMs))
+    int waited = 0;
+    while (!process.waitForFinished(100))
     {
-        process.kill();
-        process.waitForFinished(2000);
-        error = QStringLiteral("the script exceeded the %1 ms timeout")
-                    .arg(timeoutMs == kDefaultTimeoutMs ? 30000 : timeoutMs);
-        return result;
+        waited += 100;
+        if (m_cancelRequested.load(std::memory_order_acquire) || serial != m_runSerial.load())
+        {
+            process.kill();
+            process.waitForFinished(2000);
+            error = QStringLiteral("cancelled");
+            return result;
+        }
+        if (waited >= timeoutMs)
+        {
+            process.kill();
+            process.waitForFinished(2000);
+            error = QStringLiteral("the script exceeded the %1 ms timeout")
+                        .arg(timeoutMs == kDefaultTimeoutMs ? 30000 : timeoutMs);
+            return result;
+        }
     }
     if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0)
     {
@@ -215,6 +229,11 @@ PythonScriptResult PythonScriptRunner::run(const QString &scriptPath, const QJso
     return result;
 }
 
+void PythonScriptRunner::cancelCurrent()
+{
+    m_cancelRequested.store(true, std::memory_order_release);
+}
+
 void PythonScriptRunner::runAsync(const QString &scriptPath, const QJsonObject &request,
                                   QObject *context, ScriptCompletion completion, int timeoutMs)
 {
@@ -237,12 +256,13 @@ void PythonScriptRunner::runAsync(const QString &scriptPath, const QJsonObject &
             // Qt keeps object-thread data thread-locally, so reading guard.data()
             // here races the dialog's destruction on the UI thread. Only the main
             // thread touches it.
-            mvcore::postToMainThread([guard, delivered, result, errorCopy]()
-                                     {
-                                         if (guard.isNull())
-                                             return; // closed meanwhile; nobody is listening
-                                         (*delivered)(result, errorCopy);
-                                     });
+            mvcore::postToMainThread(
+                [guard, delivered, result, errorCopy]()
+                {
+                    if (guard.isNull())
+                        return; // closed meanwhile; nobody is listening
+                    (*delivered)(result, errorCopy);
+                });
         });
 }
 

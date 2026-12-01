@@ -45,6 +45,30 @@ bool CvOverlay::loadFromJsonFile(const QString &path, QString *error)
     return true;
 }
 
+int CvOverlay::loadFromBoxStrings(const QStringList &boxes)
+{
+    QVector<QRectF> parsed;
+    QStringList labels;
+    parsed.reserve(boxes.size());
+    labels.reserve(boxes.size());
+    for (const QString &entry : boxes)
+    {
+        const QStringList parts = entry.split(QLatin1Char(','));
+        if (parts.size() < 4)
+            continue;
+        bool okX = false, okY = false, okW = false, okH = false;
+        const QRectF rect(parts.at(0).toDouble(&okX), parts.at(1).toDouble(&okY),
+                          parts.at(2).toDouble(&okW), parts.at(3).toDouble(&okH));
+        if (!okX || !okY || !okW || !okH || rect.width() <= 0.0 || rect.height() <= 0.0)
+            continue;
+        parsed.append(rect);
+        labels.append(parts.size() > 4 ? parts.mid(4).join(QLatin1Char(',')) : QString());
+    }
+    m_boxes = std::move(parsed);
+    m_labels = std::move(labels);
+    return m_boxes.size();
+}
+
 void CvOverlay::clear()
 {
     m_boxes.clear();

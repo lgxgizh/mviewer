@@ -5,6 +5,7 @@
 class QPushButton;
 class QSlider;
 class QLabel;
+class QToolButton;
 
 namespace mviewer::ui
 {
@@ -24,13 +25,24 @@ class DisplayAdjustPanel : public QWidget
     void setGamma(double gamma);
     void setAutoStretch(bool on);
     void setLutLabel(const QString &label);
+    void setLutToolTip(const QString &toolTip);
+    void setLutLoaded(bool loaded);
+    void requestClose()
+    {
+        emit closeRequested();
+    }
 
   signals:
     void exposureChanged(double ev);
     void gammaChanged(double gamma);
     void autoStretchToggled(bool on);
     void loadLutRequested();
+    void clearLutRequested();
     void resetRequested();
+    void closeRequested();
+
+  protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
   private:
     void updateReadout();
@@ -39,7 +51,9 @@ class DisplayAdjustPanel : public QWidget
     QSlider *m_gamma = nullptr;
     QPushButton *m_autoStretch = nullptr;
     QPushButton *m_lut = nullptr;
+    QPushButton *m_clearLut = nullptr;
     QPushButton *m_reset = nullptr;
+    QToolButton *m_close = nullptr;
     QLabel *m_readout = nullptr;
 };
 

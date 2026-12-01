@@ -298,20 +298,33 @@ void testChromaUpsampleSetting()
         return;
     }
     chroma->setCurrentIndex(0);
-    check(mviewer::core::yuv::defaultChromaUpsample() == ChromaUpsample::Bilinear,
-          "combo change applies bilinear");
-    check(QSettings().value(key).toString() == QStringLiteral("bilinear"),
-          "combo change persists bilinear");
+    check(mviewer::core::yuv::defaultChromaUpsample() == ChromaUpsample::Nearest,
+          "combo change does not apply until accept");
+    check(QSettings().value(key).toString() == QStringLiteral("nearest"),
+          "combo change does not persist until accept");
 
-    chroma->setCurrentIndex(1);
-    chroma->setCurrentIndex(0);
     auto *buttons = dialog.findChild<QDialogButtonBox *>();
-    QPushButton *ok = buttons != nullptr ? buttons->button(QDialogButtonBox::Ok) : nullptr;
+    QPushButton *cancel = buttons != nullptr ? buttons->button(QDialogButtonBox::Cancel) : nullptr;
+    check(cancel != nullptr, "dialog has Cancel");
+    if (cancel != nullptr)
+        cancel->click();
+    check(QSettings().value(key).toString() == QStringLiteral("nearest"),
+          "cancel leaves the previous chroma setting");
+    check(mviewer::core::yuv::defaultChromaUpsample() == ChromaUpsample::Nearest,
+          "cancel does not install bilinear");
+
+    YuvParamsDialog acceptDialog(QStringLiteral("clip.yuv"), 240, makeFormat("yuv420p", 16, 10), {},
+                                 false);
+    QComboBox *acceptChroma = chromaCombo(&acceptDialog);
+    check(acceptChroma != nullptr, "accept dialog has chroma");
+    if (acceptChroma)
+        acceptChroma->setCurrentIndex(0);
+    auto *acceptButtons = acceptDialog.findChild<QDialogButtonBox *>();
+    QPushButton *ok =
+        acceptButtons != nullptr ? acceptButtons->button(QDialogButtonBox::Ok) : nullptr;
     check(ok != nullptr, "dialog has OK");
     if (ok != nullptr)
-    {
         ok->click();
-    }
     check(QSettings().value(key).toString() == QStringLiteral("bilinear"),
           "accept persists bilinear");
     check(mviewer::core::yuv::defaultChromaUpsample() == ChromaUpsample::Bilinear,

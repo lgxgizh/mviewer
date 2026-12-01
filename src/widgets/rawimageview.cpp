@@ -6,6 +6,7 @@
 
 #include "core/analysis/ImageOverlay.h"
 #include "core/image/QtConvert.h"
+#include "core/render/WheelZoom.h"
 #include "core/render/ZoomPercent.h"
 
 #include <QEvent>
@@ -468,14 +469,14 @@ void RawImageView::wheelEvent(QWheelEvent *ev)
 {
     // Compare mode usually consumes the wheel in CompareWorkspace and reaches
     // the same coalesce via setTransform. Direct wheels share ensureBaseSurface.
-    // Prefer angleDelta, then pixelDelta, so a zero angle does not zoom out.
-    const int delta = ev->angleDelta().y() != 0 ? ev->angleDelta().y() : ev->pixelDelta().y();
-    if (delta == 0)
+    // Precision trackpads report many small angle/pixel deltas; scale by
+    // magnitude so a light flick is not a full 1.25x step per tick.
+    const double factor = mviewer::ui::wheelZoomFactor(ev, 1.25);
+    if (factor == 1.0)
     {
         ev->accept();
         return;
     }
-    const double factor = delta > 0 ? 1.25 : 1.0 / 1.25;
     zoom(factor, ev->position());
 }
 

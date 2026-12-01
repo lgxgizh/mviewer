@@ -49,10 +49,10 @@ bool MainWindow::forwardGlobalShortcut(QObject *watched, QKeyEvent *ke, Qt::Keyb
 {
     // Bare digit 2 (200%) stays with the viewer. Modified 0–2 still reach
     // MainWindow for ratings and color labels.
-    static const QSet<int> viewerOwns = {Qt::Key_Left,  Qt::Key_Right,  Qt::Key_Plus,
-                                         Qt::Key_Equal, Qt::Key_Minus,  Qt::Key_0,
-                                         Qt::Key_1,     Qt::Key_2,      Qt::Key_F,
-                                         Qt::Key_F11,   Qt::Key_Escape, Qt::Key_Underscore};
+    static const QSet<int> viewerOwns = {
+        Qt::Key_Left,   Qt::Key_Right,      Qt::Key_Plus, Qt::Key_Equal, Qt::Key_Minus,
+        Qt::Key_0,      Qt::Key_1,          Qt::Key_2,    Qt::Key_F,     Qt::Key_F11,
+        Qt::Key_Escape, Qt::Key_Underscore, Qt::Key_G};
     static const QList<int> globalKeys = {
         Qt::Key_Space, Qt::Key_M,      Qt::Key_I,       Qt::Key_G, Qt::Key_D,    Qt::Key_F,
         Qt::Key_F6,    Qt::Key_C,      Qt::Key_P,       Qt::Key_S, Qt::Key_Plus, Qt::Key_Equal,
@@ -80,7 +80,11 @@ bool MainWindow::forwardGlobalShortcut(QObject *watched, QKeyEvent *ke, Qt::Keyb
         // Ctrl+F is the address bar. Ctrl+1..6 are view modes, not zoom.
         const bool ctrlGallery = (mods & Qt::ControlModifier) &&
                                  (key == Qt::Key_F || (key >= Qt::Key_1 && key <= Qt::Key_6));
-        if (viewerOwns.contains(key) && !ctrlGallery)
+        // Bare G toggles Display Adjust in the viewer. MainWindow's G (grid
+        // view) must not steal it; modified G still reaches MainWindow.
+        const bool viewerOwnsKey =
+            viewerOwns.contains(key) && (key != Qt::Key_G || mods == Qt::NoModifier);
+        if (viewerOwnsKey && !ctrlGallery)
             return false; // let the viewer handle it
     }
     keyPressEvent(ke);

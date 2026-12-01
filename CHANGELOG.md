@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+### Changed
+
+#### Viewer, compare, and high-frequency input (P0)
+
+- Viewer `G` is owned by the image viewer while it is focused (plain key only), so it toggles Display Adjust instead of silently switching the gallery behind the viewer to the grid.
+- Viewer Escape now dismisses, in order: the current draw/tool mode (annotate, line profile, box select), floating cards (Display Adjust, scopes, FFT), the ROI, then the metadata overlay, and only then leaves fullscreen or closes the window. Display Adjust and the scope panel gained a close button. `W` cycles luma / parade / vectorscope and then closes; `Shift+W` closes immediately. A press of `W` that used to no-op while a line profile was active now hides the scopes and says so in the status bar.
+- Compare Escape dismisses Display Adjust first, then clears unsynced per-pane ROIs (not only `m_lastSelection`) before closing the compare window.
+- Wheel / trackpad zoom in the viewer, RawImageView, and compare panes scales by delta magnitude (`wheelZoomFactor`). One click of a notched wheel is still one existing step (1.15 in the viewer and compare, 1.25 in RawImageView). Small pixelDelta / angleDelta ticks no longer each apply a full step.
+- Blind A/B test no longer prefills both sources with the same file (B starts empty, or the next image in the folder when the viewer has one). Pasting a path updates the source. Each side is decoded asynchronously through `ImageLoadingService` into a `RawImageView`, both frames are cached, Space swaps without a decode hitch, and pan/zoom stay in sync. The scoring UI is unchanged.
+- The Python script dialog enables Run when a `.py` path is pasted, keeps a recent-script list, shows the runner protocol in a separate help label, can cancel a run in progress, and can apply returned `boxes` onto the viewer's existing CV overlay.
+
+#### Dialogs, empty states, and panels (P1)
+
+- Annotate drag preview draws a rectangle (not a diagonal line); arrows have a head. Saved sidecar markup stays visible after leaving `A` mode, with a count badge when annotations exist.
+- YUV chroma upsampling is saved only on Accept; Cancel restores the previous setting. The plain RAW size list applies on a single click. Both dialogs show a small off-thread live preview when opened from a file, so Bayer / NV12 / stride mistakes are visible before OK.
+- A zero-result filter empty state has a working Clear Filters button (the same `clearTransientFilters` path as the toolbar action, not the weaker Reset Filters). The first-run empty state also offers Open File and Recent Folders.
+- The trailing toolbar cluster no longer overlaps the navigation buttons in a narrow window (position is clamped and the search field shrinks).
+- Display Adjust: LUT button label uses the same ellipsis and cube-size text as the controller, the file name is a tooltip, Clear LUT removes only the LUT, and double-clicking a slider resets that control (0 EV / gamma 1.00).
+- Export: Quality is disabled for PNG/BMP/TIFF, crop fields follow Enable Cropping, and watermark position/opacity follow a non-empty watermark. The strip-metadata checkbox tooltip now says the option is applied, not that it only records intent.
+- Preferences: the GPU acceleration checkbox explains that it takes effect after saving, without a restart (`MVIEWER_GPU` still overrides). The default analysis overlay list includes V Channel. Compare page items were not moved; the General / Compare / Analyze / YUV / RAW / Gray tab order is unchanged.
+- Shortcut help no longer lists Shift+drag-as-arrow on the line-profile (`L`) row; it belongs to annotate (`A`). Still-image Space in the viewer is not "next image" — MainWindow still uses it for quick compare, and animation play/pause is unchanged. Dead `requestNext()` on Space in `handleNavigationKey` was removed.
+
+### Fixed
+
+- Chinese UI no longer shows English status while exporting a compare adjustment: those strings go through `tr()`.
+- `ThumbnailPanel` no longer reads a `QPointer` on the worker thread; the dereference stays inside the main-thread `invokeMethod` lambda.
+
 ### Documentation
 
 - Added a newcomer-oriented product walkthrough (`docs/NEWCOMER_GUIDE.zh_CN.md` and `docs/NEWCOMER_GUIDE.md`), with links from the README and the existing user guides.

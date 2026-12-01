@@ -103,6 +103,19 @@ int main(int argc, char **argv)
           "qm translates the RAW display preference");
     check(embedded.translate("MetadataModel", "Display source") == QStringLiteral("显示来源"),
           "qm translates Display source");
+    check(embedded.translate("CompareAdjustedExportJob", "Tuning result exported: %1") ==
+              QStringLiteral("已导出调色结果：%1"),
+          "qm translates adjusted-export status");
+    check(embedded.translate("ImageViewer", "Scopes hidden") == QStringLiteral("已隐藏示波器"),
+          "qm translates scopes hidden");
+    check(embedded.translate("ExportDialog",
+                             "When checked, EXIF and ICC metadata are omitted from the exported "
+                             "file.") ==
+              QStringLiteral("勾选后，导出文件将不包含 EXIF 和 ICC 元数据。"),
+          "qm translates the strip-metadata tooltip");
+    check(embedded.translate("PythonScriptDialog", "Apply boxes to viewer") ==
+              QStringLiteral("将检测框叠加到查看器"),
+          "qm translates apply-boxes action");
 
     Language::apply(LanguageMode::English);
     check(tr("MainWindow", "&File") == QStringLiteral("&File"),
