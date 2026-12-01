@@ -327,6 +327,13 @@ class ImageViewer : public QOpenGLWidget
     bool hasDisplayImage() const;
     void issueAnalysisLoad(const QString &path, uint64_t generation);
     void fitToWidget();
+    void fitActiveImage();
+    // Fit mode only. Failed Viewport::fit leaves scale 1 and fitScale 0.
+    // Callers must test staleness before writing screenW/H.
+    bool refitFittedViewIfStale();
+    bool lodRasterCoversFittedSource() const;
+    bool displayLodWantsFullSource(double viewDensity) const;
+    void requestFullImageFitLod();
     // Terminal open failure: drop the warm thumbnail, retitle, and clear zoom.
     void presentLoadFailure();
     QImage ownedTransitionSnapshot(const QImage &view) const;

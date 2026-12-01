@@ -8,9 +8,9 @@
 #include "core/image/QtConvert.h"
 #include "core/render/TileSeam.h"
 #include "core/render/ZoomPercent.h"
-#include "gpu/ImageBlitterShader.h"
 #include "core/trace/Trace.h"
 #include "gpu/GpuTileUploader.h"
+#include "gpu/ImageBlitterShader.h"
 #include "imageviewer_tile_seam.h"
 #include "widgets/infooverlay.h"
 #include "widgets/pixelgrid.h"
@@ -99,6 +99,7 @@ void ImageViewer::paintEvent(QPaintEvent *event)
     // this paint is cheap (no full-frame scaling on the UI thread).
     if (m_lodMode && !m_raster.image.isNull())
     {
+        refitFittedViewIfStale();
         m_view.screenW = width();
         m_view.screenH = height();
         drawDisplayRaster(painter);
@@ -118,6 +119,7 @@ void ImageViewer::paintEvent(QPaintEvent *event)
     }
     else if (m_frame && m_frame->isValid())
     {
+        refitFittedViewIfStale();
         m_view.screenW = width();
         m_view.screenH = height();
         drawProvisional(painter);
@@ -464,10 +466,9 @@ void blitPlacedTile(QOpenGLTextureBlitter &blitter, ImageBlitterShader *shader,
     {
         // Review P2-08: the shader path replaces Qt's copy-only blitter and can
         // carry exposure / gamma / an overlay texture in the same pass.
-        const QRect content = fullTexture
-                                  ? QRect(0, 0, placed.texW, placed.texH)
-                                  : QRect(placed.contentX, placed.contentY, placed.contentW,
-                                          placed.contentH);
+        const QRect content =
+            fullTexture ? QRect(0, 0, placed.texW, placed.texH)
+                        : QRect(placed.contentX, placed.contentY, placed.contentW, placed.contentH);
         shader->blit(static_cast<unsigned int>(handle), destination, viewportRect, content,
                      QSize(placed.texW, placed.texH));
         return;
@@ -624,21 +625,7 @@ void ImageViewer::drawEmptyState(QPainter &painter)
 {
     if (!m_provisionalImage.isNull())
     {
-        if (m_fitMode &&
-            (m_view.screenW != width() || m_view.screenH != height() || m_view.scale <= 0.0))
-        {
-            m_view.screenW = width();
-            m_view.screenH = height();
-            const QSize source = m_provisionalSourceSize.isValid() ? m_provisionalSourceSize
-                                                                   : m_provisionalImage.size();
-            const FitPolicy fitPolicy = property("mviewerFullscreenRequested").toBool()
-                                            ? FitPolicy::MaximizeClient
-                                            : FitPolicy::Comfortable;
-            m_view.fit(source.width(), source.height(), fitPolicy);
-            advanceViewportRevision();
-            emitZoom();
-        }
-        else
+        if (!refitFittedViewIfStale())
         {
             m_view.screenW = width();
             m_view.screenH = height();

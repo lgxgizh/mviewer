@@ -468,7 +468,7 @@ void ImageViewer::requestDisplayRasterImpl()
     {
         fillRasterView(req, width(), height(), dpr, maximizeFit, lockedScale, true, m_view);
         const double d = m_view.scale * paintDevicePixelRatio(dpr);
-        if (d < 1.0)
+        if (displayLodWantsFullSource(d))
         {
             req.fullLod = true;
             applyFitSharpPlan(req, sw, sh, req.maxEdge, req.sharpFit, req.exactW, req.exactH);
@@ -641,6 +641,8 @@ void ImageViewer::applyDisplayRaster(const QString &path, uint64_t generation,
         }
         advanceViewportRevision();
         emitZoom();
+        // A warm or promoted region must not stay the only pixels in fit mode.
+        requestFullImageFitLod();
         const QFileInfo info(m_currentPath);
         const QString position =
             m_currentIndex >= 0 ? QString(" [%1/%2]").arg(m_currentIndex + 1).arg(m_fileList.size())

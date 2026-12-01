@@ -757,6 +757,28 @@ target_include_directories(first_lod_sharp_tests PRIVATE ${CMAKE_CURRENT_SOURCE_
 add_test(NAME first_lod_sharp_tests COMMAND first_lod_sharp_tests)
 set_tests_properties(first_lod_sharp_tests PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 
+# Browse fullscreen open of a >4 MP JPEG: a windowed or failed fit (scale 1,
+# fitScale 0) refits to MaximizeClient, and a region-only first raster is
+# replaced by a full-image fit LOD. Zoom lock is left alone.
+add_executable(browse_fullscreen_lod_fit_tests
+    ${CMAKE_SOURCE_DIR}/tests/test_browse_fullscreen_lod_fit.cpp
+)
+target_link_libraries(browse_fullscreen_lod_fit_tests
+    PRIVATE
+        Qt6::Widgets
+        Qt6::Gui
+        Qt6::Core
+        mviewer_core
+        mviewer_ui
+)
+target_compile_features(browse_fullscreen_lod_fit_tests PRIVATE cxx_std_20)
+target_include_directories(browse_fullscreen_lod_fit_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_SOURCE_DIR}/tests/support
+)
+add_test(NAME browse_fullscreen_lod_fit_tests COMMAND browse_fullscreen_lod_fit_tests)
+set_tests_properties(browse_fullscreen_lod_fit_tests PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+
 # Queue wait vs decode for the current display LOD and neighbor display preloads.
 add_executable(queue_decode_timing_tests
     ${CMAKE_SOURCE_DIR}/tests/test_queue_decode_timing.cpp

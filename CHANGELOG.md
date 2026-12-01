@@ -26,6 +26,7 @@
 
 ### Fixed
 
+- Browse fullscreen now fits a large image (display LOD, above 4 MP) to the viewer. A raster that arrived at the restored window size, or a fit that never ran (`Viewport::fit` leaves scale 1 and `fitScale` 0), is refit in widget pixels when the fullscreen viewer is shown, including when that show does not emit another resize. A region-only first raster is replaced by a full-image fit LOD. Zoom lock is unchanged.
 - Chinese UI no longer shows English status while exporting a compare adjustment: those strings go through `tr()`.
 - `ThumbnailPanel` no longer reads a `QPointer` on the worker thread; the dereference stays inside the main-thread `invokeMethod` lambda.
 

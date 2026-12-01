@@ -477,6 +477,80 @@ void ImageViewer::fitToWidget()
     emitZoom();
 }
 
+void ImageViewer::fitActiveImage()
+{
+    // Widget logical pixels, same space as QPainter. Not device pixels.
+    if (width() <= 0 || height() <= 0)
+        return;
+    if (hasDisplayImage())
+    {
+        fitToWidget();
+        requestFullImageFitLod();
+        return;
+    }
+    if (m_provisionalImage.isNull())
+        return;
+    m_view.screenW = width();
+    m_view.screenH = height();
+    const QSize source =
+        m_provisionalSourceSize.isValid() ? m_provisionalSourceSize : m_provisionalImage.size();
+    const FitPolicy fitPolicy = property("mviewerFullscreenRequested").toBool()
+                                    ? FitPolicy::MaximizeClient
+                                    : FitPolicy::Comfortable;
+    m_view.fit(source.width(), source.height(), fitPolicy);
+    advanceViewportRevision();
+    emitZoom();
+}
+
+bool ImageViewer::refitFittedViewIfStale()
+{
+    if (!m_fitMode || width() <= 0 || height() <= 0)
+        return false;
+    const bool stale = m_view.screenW != width() || m_view.screenH != height() ||
+                       !(m_view.scale > 0.0) || !(m_view.fitScale > 0.0);
+    if (!stale || (!hasDisplayImage() && m_provisionalImage.isNull()))
+        return false;
+    fitActiveImage();
+    return true;
+}
+
+bool ImageViewer::lodRasterCoversFittedSource() const
+{
+    const int sw = m_raster.sourceSize.width();
+    const int sh = m_raster.sourceSize.height();
+    const QRect &covered = m_raster.sourceRect;
+    if (sw <= 0 || sh <= 0 || covered.width() <= 0 || covered.height() <= 0)
+        return false;
+    if (covered.contains(QRect(0, 0, sw, sh)))
+        return true;
+    int vx = 0;
+    int vy = 0;
+    int vw = 0;
+    int vh = 0;
+    m_view.visibleImageRect(sw, sh, vx, vy, vw, vh);
+    if (vw <= 0 || vh <= 0)
+        return false;
+    return displayRasterCoversView(covered, QRect(vx, vy, vw, vh));
+}
+
+bool ImageViewer::displayLodWantsFullSource(double viewDensity) const
+{
+    if (viewDensity < 1.0)
+        return true;
+    return m_lodMode && m_fitMode && !lodRasterCoversFittedSource();
+}
+
+void ImageViewer::requestFullImageFitLod()
+{
+    if (!m_fitMode || !m_lodMode || m_raster.image.isNull() || m_displayDegraded)
+        return;
+    if (!(m_view.fitScale > 0.0) && width() > 0 && height() > 0)
+        fitToWidget();
+    if (!(m_view.fitScale > 0.0) || lodRasterCoversFittedSource())
+        return;
+    requestDisplayRaster();
+}
+
 void ImageViewer::zoomIn()
 {
     if (!hasDisplayImage())
@@ -679,23 +753,9 @@ void ImageViewer::resizeEvent(QResizeEvent *event)
     bindDisplayColorScreen();
     // Keep the image fitted across window resizes while in fit mode; an
     // explicit zoom (wheel/keyboard/double-click) opts out of re-fitting.
-    // LOD-only sources (above ~60MP, or before the analysis frame arrives)
-    // have no m_frame, so fit must follow hasDisplayImage().
-    if (m_fitMode && hasDisplayImage())
-        fitToWidget();
-    else if (m_fitMode && !m_provisionalImage.isNull())
-    {
-        m_view.screenW = width();
-        m_view.screenH = height();
-        const QSize source =
-            m_provisionalSourceSize.isValid() ? m_provisionalSourceSize : m_provisionalImage.size();
-        const FitPolicy fitPolicy = property("mviewerFullscreenRequested").toBool()
-                                        ? FitPolicy::MaximizeClient
-                                        : FitPolicy::Comfortable;
-        m_view.fit(source.width(), source.height(), fitPolicy);
-        advanceViewportRevision();
-        emitZoom();
-    }
+    // LOD-only sources have no m_frame, so fit follows hasDisplayImage().
+    if (m_fitMode && (hasDisplayImage() || !m_provisionalImage.isNull()))
+        fitActiveImage();
     // Floating overlays are positioned from the viewport, so they must follow
     // every resize (including F11 fullscreen) or they keep stale coordinates.
     layoutFloatingOverlays();
