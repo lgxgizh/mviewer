@@ -299,8 +299,7 @@ void YuvParamsDialog::schedulePreview()
             auto read = mviewer::core::yuv::openYuvReader(path.toStdString());
             if (!read)
                 return QImage();
-            const mviewer::core::ImageData image =
-                mviewer::core::yuv::readYuvFrameImage(info, 0, read, 160, up);
+            const ImageData image = mviewer::core::yuv::readYuvFrameImage(info, 0, read, 160, up);
             if (image.isNull())
                 return QImage();
             return mvcore::toQImageFast(image).copy();

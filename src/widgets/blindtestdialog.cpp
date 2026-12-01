@@ -179,20 +179,19 @@ void BlindTestDialog::requestDecode(CachedFrame &cache, const QString &path)
     cache.failed = false;
     cache.generation = ++m_decodeGeneration;
     const quint64 generation = cache.generation;
-    const QString requested = path;
     const QPointer<BlindTestDialog> self(this);
     mviewer::application::ImageLoadingService::instance().loadAsyncCancellable(
         path.toStdString(),
-        [self, generation, requested](const mviewer::core::ImageLoadResult &result)
+        [self, generation, path](const mviewer::core::ImageLoadResult &result)
         {
             mvcore::postToMainThread(
-                [self, generation, requested, result]()
+                [self, generation, path, result]()
                 {
                     if (!self)
                         return;
-                    if (self->m_cacheA.path == requested)
+                    if (self->m_cacheA.path == path)
                         self->applyDecodedFrame(self->m_cacheA, generation, result);
-                    else if (self->m_cacheB.path == requested)
+                    else if (self->m_cacheB.path == path)
                         self->applyDecodedFrame(self->m_cacheB, generation, result);
                 });
         },

@@ -336,7 +336,7 @@ void PlainRawParamsDialog::schedulePreview()
             if (!mviewer::core::rawplain::readPlainRawSamples(path.toStdString(), info, samples,
                                                               nullptr))
                 return QImage();
-            const mviewer::core::ImageData image =
+            const ImageData image =
                 mviewer::core::rawplain::renderPlainRaw(info.resolved.params, samples, 160);
             if (image.isNull())
                 return QImage();
