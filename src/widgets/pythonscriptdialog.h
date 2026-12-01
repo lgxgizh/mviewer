@@ -25,18 +25,32 @@ class PythonScriptDialog : public QDialog
     void setImagePath(const QString &path);
     QString imagePath() const;
 
+  signals:
+    /// Boxes from the last successful run, as "x,y,w,h,label" strings.
+    void applyBoxesRequested(const QStringList &boxes);
+
   private slots:
     void chooseScript();
     void runScript();
+    void cancelScript();
+    void applyLastBoxes();
 
   private:
     void refreshRunState();
     void appendResult(const QString &text);
+    void rememberScript(const QString &path);
+    void loadRecentScripts();
+    void saveRecentScripts() const;
 
     QComboBox *m_scripts = nullptr;
     QLabel *m_imageLabel = nullptr;
+    QLabel *m_protocol = nullptr;
     QPlainTextEdit *m_output = nullptr;
     QPushButton *m_run = nullptr;
+    QPushButton *m_cancel = nullptr;
+    QPushButton *m_applyBoxes = nullptr;
     QString m_imagePath;
     QStringList m_scriptsList;
+    QStringList m_lastBoxes;
+    bool m_running = false;
 };

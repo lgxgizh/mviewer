@@ -9,6 +9,7 @@
 
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFontMetrics>
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QLineF>
@@ -16,6 +17,25 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QRectF>
+
+#include <cmath>
+
+namespace
+{
+void drawArrow(QPainter &painter, const QPointF &from, const QPointF &to, double head = 14.0)
+{
+    painter.drawLine(from, to);
+    const QLineF line(from, to);
+    if (line.length() < 1.0)
+        return;
+    const double angle = std::atan2(line.dy(), line.dx());
+    for (const double sign : {-1.0, 1.0})
+    {
+        const double theta = angle + sign * 2.6;
+        painter.drawLine(to, to - QPointF(std::cos(theta) * head, std::sin(theta) * head));
+    }
+}
+} // namespace
 
 void ImageViewer::setAnnotateMode(bool on)
 {
@@ -90,7 +110,11 @@ bool ImageViewer::handleReviewContextAction(QAction *chosen, QAction *annotate, 
     if (chosen == blindTest)
     {
         BlindTestDialog dialog(this);
-        dialog.setSources(m_currentPath, m_currentPath);
+        QString sourceB;
+        const int index = m_fileList.indexOf(m_currentPath);
+        if (index >= 0 && index + 1 < m_fileList.size())
+            sourceB = m_fileList.at(index + 1);
+        dialog.setSources(m_currentPath, sourceB);
         dialog.exec();
         return true;
     }
@@ -112,7 +136,7 @@ bool ImageViewer::handleReviewContextAction(QAction *chosen, QAction *annotate, 
 
 void ImageViewer::drawAnnotations(QPainter &painter) const
 {
-    if (!d->annotate.mode || m_view.scale <= 0.0)
+    if (m_view.scale <= 0.0)
         return;
     // Markup is stored in image coordinates, so it is transformed by the same
     // view matrix as the photo.
@@ -130,7 +154,7 @@ void ImageViewer::drawAnnotations(QPainter &painter) const
         painter.setBrush(Qt::NoBrush);
         if (a.kind == mviewer::ui::AnnotationKind::Arrow)
         {
-            painter.drawLine(toScreen(a.line.p1()), toScreen(a.line.p2()));
+            drawArrow(painter, toScreen(a.line.p1()), toScreen(a.line.p2()));
         }
         else
         {
@@ -139,12 +163,28 @@ void ImageViewer::drawAnnotations(QPainter &painter) const
                 painter.drawText(toScreen(a.rect.topLeft()), a.text);
         }
     }
-    if (d->annotate.annotating)
+    if (d->annotate.mode && d->annotate.annotating)
     {
         painter.setPen(QPen(QColor(255, 200, 40), 2));
-        painter.drawLine(d->annotate.start, d->annotate.end);
+        if (d->annotate.arrow)
+            drawArrow(painter, d->annotate.start, d->annotate.end);
+        else
+            painter.drawRect(QRectF(d->annotate.start, d->annotate.end).normalized());
     }
     painter.restore();
+    const int count = d->annotate.store.annotations().size();
+    if (count > 0)
+    {
+        const QString badge = tr("%n annotation(s)", "", count);
+        const QFontMetrics metrics(painter.font());
+        const QSize text = metrics.size(0, badge);
+        const QRect box(8, 8, text.width() + 10, text.height() + 6);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(0, 0, 0, 150));
+        painter.drawRoundedRect(box, 3, 3);
+        painter.setPen(Qt::white);
+        painter.drawText(box, Qt::AlignCenter, badge);
+    }
 }
 
 void ImageViewer::ensureAnnotationsForCurrentPath()

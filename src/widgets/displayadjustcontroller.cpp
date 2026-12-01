@@ -7,6 +7,7 @@
 #include <QCoreApplication>
 #include <QEvent>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QMessageBox>
 #include <QPointer>
 #include <QSignalBlocker>
@@ -20,7 +21,9 @@ namespace
 class AdjustAnchor final : public QObject
 {
   public:
-    AdjustAnchor(QWidget *panel, QObject *host) : QObject(host), m_panel(panel) {}
+    AdjustAnchor(QWidget *panel, QObject *host) : QObject(host), m_panel(panel)
+    {
+    }
 
     bool eventFilter(QObject *watched, QEvent *event) override
     {
@@ -51,6 +54,7 @@ class DisplayAdjustController::Impl
     QPointer<mviewer::ui::DisplayAdjustPanel> panel;
     AdjustAnchor *anchor = nullptr;
     bool autoAnchored = true;
+    QString lutPath;
 
     void publish(mviewer::core::DisplayAdjust adjust) const
     {
@@ -95,6 +99,7 @@ void DisplayAdjustController::attach(QWidget *host, CurrentFn current, ApplyFn a
     m_impl->host = host;
     m_impl->current = std::move(current);
     m_impl->apply = std::move(apply);
+    m_impl->lutPath.clear();
 }
 
 void DisplayAdjustController::detach()
@@ -150,7 +155,7 @@ void DisplayAdjustController::toggle()
         panel->setExposure(current.exposureEv);
         panel->setGamma(current.gamma);
         panel->setAutoStretch(current.autoStretch);
-        panel->setLutLabel(lutLabelFor(current.lutSize));
+        applyLutChrome(current, panel);
 
         connect(panel, &mviewer::ui::DisplayAdjustPanel::exposureChanged, this,
                 &DisplayAdjustController::setExposure);
@@ -162,6 +167,10 @@ void DisplayAdjustController::toggle()
                 &DisplayAdjustController::resetToIdentity);
         connect(panel, &mviewer::ui::DisplayAdjustPanel::loadLutRequested, this,
                 &DisplayAdjustController::loadLut);
+        connect(panel, &mviewer::ui::DisplayAdjustPanel::clearLutRequested, this,
+                &DisplayAdjustController::clearLut);
+        connect(panel, &mviewer::ui::DisplayAdjustPanel::closeRequested, this,
+                [this]() { setPanelVisible(false); });
 
         bool anchorPlaced = false;
         // Hosts that lay out their own overlays (the image viewer, via
@@ -181,11 +190,42 @@ void DisplayAdjustController::toggle()
     {
         m_impl->panel->setVisible(want);
     }
+    if (m_impl->action)
+        m_impl->action->setChecked(isPanelVisible());
+}
+
+void DisplayAdjustController::setPanelVisible(bool visible)
+{
+    if (visible && !m_impl->host)
+        return;
+    if (visible == isPanelVisible())
+    {
+        if (m_impl->action)
+            m_impl->action->setChecked(visible);
+        return;
+    }
+    if (m_impl->action)
+        m_impl->action->setChecked(visible);
+    toggle();
+}
+
+void DisplayAdjustController::applyLutChrome(const mviewer::core::DisplayAdjust &adjust,
+                                             DisplayAdjustPanel *panel) const
+{
+    if (!panel)
+        return;
+    panel->setLutLabel(lutLabelFor(adjust.lutSize));
+    panel->setLutLoaded(adjust.lutSize > 0);
+    const QString name = QFileInfo(m_impl->lutPath).fileName();
+    if (adjust.lutSize > 0 && !name.isEmpty())
+        panel->setLutToolTip(name);
+    else
+        panel->setLutToolTip(adjust.lutSize > 0 ? tr("3D LUT loaded") : QString());
 }
 
 QString DisplayAdjustController::lutLabelFor(int lutSize)
 {
-    return lutSize > 0 ? tr("3D LUT: %1^3").arg(lutSize) : tr("Load 3D LUT...");
+    return lutSize > 0 ? tr("3D LUT: %1^3").arg(lutSize) : tr("Load 3D LUT…");
 }
 
 void DisplayAdjustController::setExposure(double exposureEv)
@@ -220,6 +260,7 @@ void DisplayAdjustController::setAutoStretch(bool on)
 
 void DisplayAdjustController::resetToIdentity()
 {
+    m_impl->lutPath.clear();
     m_impl->publish(mviewer::core::DisplayAdjust{});
     syncPanelWidgets(mviewer::core::DisplayAdjust{});
 }
@@ -235,7 +276,7 @@ void DisplayAdjustController::syncPanelWidgets(const mviewer::core::DisplayAdjus
     m_impl->panel->setExposure(adjust.exposureEv);
     m_impl->panel->setGamma(adjust.gamma);
     m_impl->panel->setAutoStretch(adjust.autoStretch);
-    m_impl->panel->setLutLabel(lutLabelFor(adjust.lutSize));
+    applyLutChrome(adjust, m_impl->panel);
 }
 
 void DisplayAdjustController::loadLut()
@@ -243,21 +284,35 @@ void DisplayAdjustController::loadLut()
     if (!m_impl->host || !m_impl->current)
         return;
     const QString path = QFileDialog::getOpenFileName(
-        m_impl->host.data(), tr("Load 3D LUT"), QString(),
-        tr("Cube LUT (*.cube);;All files (*)"));
+        m_impl->host.data(), tr("Load 3D LUT"), QString(), tr("Cube LUT (*.cube);;All files (*)"));
     if (path.isEmpty())
         return;
     mviewer::core::DisplayAdjust adjust = m_impl->current();
     std::string error;
     if (!mviewer::core::DisplayAdjust::loadCube(path.toUtf8().toStdString(), adjust, error))
     {
-        QMessageBox::warning(m_impl->host.data(), tr("Load 3D LUT"),
-                             tr("Could not load the 3D LUT: %1").arg(QString::fromStdString(error)));
+        QMessageBox::warning(
+            m_impl->host.data(), tr("Load 3D LUT"),
+            tr("Could not load the 3D LUT: %1").arg(QString::fromStdString(error)));
         return;
     }
+    m_impl->lutPath = path;
     m_impl->publish(adjust);
     if (m_impl->panel)
-        m_impl->panel->setLutLabel(lutLabelFor(adjust.lutSize));
+        applyLutChrome(adjust, m_impl->panel);
+}
+
+void DisplayAdjustController::clearLut()
+{
+    if (!m_impl->current)
+        return;
+    mviewer::core::DisplayAdjust adjust = m_impl->current();
+    adjust.lutSize = 0;
+    adjust.lut.clear();
+    m_impl->lutPath.clear();
+    m_impl->publish(adjust);
+    if (m_impl->panel)
+        applyLutChrome(adjust, m_impl->panel);
 }
 
 } // namespace mviewer::ui

@@ -1,4 +1,6 @@
 #include "plainrawparamsdialog.h"
+#include "core/image/QtConvert.h"
+#include "core/image/rawplain/PlainRawRender.h"
 
 #include "core/image/rawplain/PlainRawFile.h"
 #include "plainrawparamseditor.h"
@@ -6,6 +8,7 @@
 #include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QFileInfo>
+#include <QFrame>
 #include <QGroupBox>
 #include <QLabel>
 #include <QListWidget>
@@ -113,11 +116,21 @@ PlainRawParamsDialog::PlainRawParamsDialog(const QString &fileName, int64_t file
     m_summary->setObjectName(QStringLiteral("plainRawSummary"));
     layout->addWidget(m_summary);
 
+    m_preview = new QLabel(this);
+    m_preview->setObjectName(QStringLiteral("plainRawParamsPreview"));
+    m_preview->setFrameShape(QFrame::StyledPanel);
+    m_previewJob.attach(m_preview);
+    layout->addWidget(m_preview);
+
     auto *group = new QGroupBox(tr("Sizes that match this file"), this);
     auto *groupLayout = new QVBoxLayout(group);
     m_guessList = new QListWidget(group);
     m_guessList->setObjectName(QStringLiteral("plainRawGuesses"));
     groupLayout->addWidget(m_guessList);
+    auto *guessHint = new QLabel(tr("Click a size to apply it."), group);
+    guessHint->setObjectName(QStringLiteral("plainRawGuessHint"));
+    guessHint->setWordWrap(true);
+    groupLayout->addWidget(guessHint);
     layout->addWidget(group);
 
     m_buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -132,8 +145,13 @@ PlainRawParamsDialog::PlainRawParamsDialog(const QString &fileName, int64_t file
     connect(m_editor, &PlainRawParamsEditor::sizeEdited, this, [this]() { m_sizeEdited = true; });
     connect(m_editor, &PlainRawParamsEditor::paramsChanged, this,
             &PlainRawParamsDialog::updateSummary);
-    connect(m_guessList, &QListWidget::itemDoubleClicked, this,
-            [this](QListWidgetItem *item) { applyGuess(m_guessList->row(item)); });
+    auto applyGuessRow = [this](QListWidgetItem *item)
+    {
+        if (item)
+            applyGuess(m_guessList->row(item));
+    };
+    connect(m_guessList, &QListWidget::itemClicked, this, applyGuessRow);
+    connect(m_guessList, &QListWidget::itemDoubleClicked, this, applyGuessRow);
     updateSummary();
 }
 
@@ -276,6 +294,54 @@ void PlainRawParamsDialog::updateSummary()
     {
         ok->setEnabled(canAccept());
     }
+    schedulePreview();
+}
+
+void PlainRawParamsDialog::setSourcePath(const QString &path)
+{
+    m_sourcePath = path;
+    schedulePreview();
+}
+
+void PlainRawParamsDialog::schedulePreview()
+{
+    if (!m_preview)
+        return;
+    if (m_sourcePath.isEmpty())
+    {
+        m_previewJob.setPlaceholder(
+            tr("Preview is available when this dialog is opened from a file."));
+        return;
+    }
+    if (!canAccept())
+    {
+        m_previewJob.setPlaceholder(tr("Preview unavailable"));
+        return;
+    }
+    const QString path = m_sourcePath;
+    const Params current = params();
+    const int64_t fileSize = m_fileSize;
+    const auto kind = m_kind;
+    const QString fileName = QFileInfo(path).fileName();
+    m_previewJob.request(
+        [path, current, fileSize, kind, fileName]()
+        {
+            mviewer::core::rawplain::PlainRawFileInfo info;
+            info.resolved = mviewer::core::rawplain::resolveForFile(current, fileName.toStdString(),
+                                                                    fileSize, kind);
+            info.fileSize = fileSize;
+            if (!info.resolved.known)
+                return QImage();
+            std::vector<std::uint16_t> samples;
+            if (!mviewer::core::rawplain::readPlainRawSamples(path.toStdString(), info, samples,
+                                                              nullptr))
+                return QImage();
+            const ImageData image =
+                mviewer::core::rawplain::renderPlainRaw(info.resolved.params, samples, 160);
+            if (image.isNull())
+                return QImage();
+            return mvcore::toQImageFast(image).copy();
+        });
 }
 
 void PlainRawParamsDialog::useDefaults()
@@ -313,6 +379,7 @@ bool editPlainRawParamsForPath(QWidget *parent, const QString &path)
     PlainRawParamsDialog dialog(fileName.isEmpty() ? path : fileName, info.fileSize, seed.params,
                                 hasOverride, parent, kind);
     dialog.setSizeTrusted(seed.sizeTrusted);
+    dialog.setSourcePath(path);
     if (dialog.exec() != QDialog::Accepted)
     {
         return false;

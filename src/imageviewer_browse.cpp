@@ -170,6 +170,7 @@ void ImageViewer::renameBrowsePaths(const QStringList &oldPaths, const QStringLi
         if (browsePathEquals(m_currentPath, oldPath))
         {
             m_currentPath = newPath;
+            ensureAnnotationsForCurrentPath();
             m_provisionalPath = newPath;
         }
     }

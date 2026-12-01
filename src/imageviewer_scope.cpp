@@ -111,11 +111,44 @@ bool ImageViewer::isScopesVisible() const
 
 void ImageViewer::cycleScopeMode()
 {
-    d->scope.mode = (d->scope.mode + 1) % 3;
+    // A committed line pins the panel to the line-profile view, so cycling the
+    // three waveforms would appear to do nothing. Close instead, and tell the
+    // user why.
     if (d->profile.mode && d->profile.lineActive)
-        d->scope.mode = 0; // a committed line keeps the panel on the line profile
+    {
+        setScopesVisible(false);
+        emit statusMessageRequested(tr("Scopes hidden (line profile is active)"));
+        return;
+    }
+    const int next = d->scope.mode + 1;
+    if (next >= 3)
+    {
+        setScopesVisible(false);
+        emit statusMessageRequested(tr("Scopes hidden"));
+        return;
+    }
+    d->scope.mode = next;
     syncScopeWidget();
     update();
+}
+
+bool ImageViewer::handleScopeKey(int key, Qt::KeyboardModifiers modifiers)
+{
+    if (key != Qt::Key_W)
+        return false;
+    if (modifiers == Qt::ShiftModifier)
+    {
+        if (d->scope.visible)
+            setScopesVisible(false);
+        return true;
+    }
+    if (modifiers != Qt::NoModifier)
+        return false;
+    if (!d->scope.visible)
+        setScopesVisible(true);
+    else
+        cycleScopeMode();
+    return true;
 }
 
 int ImageViewer::scopeMode() const
@@ -202,6 +235,8 @@ void ImageViewer::syncScopeWidget()
     {
         d->scope.widget = new mviewer::ui::ScopeWidget(this);
         d->scope.widget->hide();
+        QObject::connect(d->scope.widget, &mviewer::ui::ScopeWidget::closeRequested, this,
+                         [this]() { setScopesVisible(false); });
     }
 
     QImage src;

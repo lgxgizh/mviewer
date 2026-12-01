@@ -1,25 +1,27 @@
 #include "widgets/blindtestdialog.h"
 
+#include "application/ImageLoadingService.h"
+#include "core/MainThreadDispatcher.h"
+#include "core/image/QtConvert.h"
+#include "widgets/rawimageview.h"
+
 #include <QComboBox>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
-#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
 #include <QMessageBox>
-#include <QPixmap>
+#include <QPointer>
 #include <QPushButton>
 #include <QShortcut>
 #include <QSlider>
-#include <QStackedWidget>
 #include <QVBoxLayout>
 
 #include <chrono>
-#include <cmath>
 #include <random>
 
 namespace
@@ -28,9 +30,18 @@ QString describe(const QString &path)
 {
     return path.isEmpty() ? QStringLiteral("-") : QFileInfo(path).fileName();
 }
+
+QString existingPath(const QString &text)
+{
+    const QString path = text.trimmed();
+    if (path.isEmpty())
+        return {};
+    return QFileInfo(path).exists() ? QFileInfo(path).absoluteFilePath() : path;
+}
 } // namespace
 
-BlindTestDialog::BlindTestDialog(QWidget *parent) : QDialog(parent)
+BlindTestDialog::BlindTestDialog(QWidget *parent)
+    : QDialog(parent), m_lifetime(std::make_shared<mviewer::core::AsyncLifetimeToken>())
 {
     setWindowTitle(tr("A/B Blind Test"));
     auto *layout = new QVBoxLayout(this);
@@ -51,12 +62,10 @@ BlindTestDialog::BlindTestDialog(QWidget *parent) : QDialog(parent)
     chooseRow->addWidget(pickB);
     layout->addLayout(chooseRow);
 
-    m_stack = new QStackedWidget(this);
-    m_imageLabel = new QLabel(m_stack);
-    m_imageLabel->setAlignment(Qt::AlignCenter);
-    m_imageLabel->setMinimumSize(480, 360);
-    m_stack->addWidget(m_imageLabel);
-    layout->addWidget(m_stack, 1);
+    m_view = new RawImageView(this);
+    m_view->setMinimumSize(480, 360);
+    m_view->setSoftLoading(false);
+    layout->addWidget(m_view, 1);
 
     m_sideLabel = new QLabel(this);
     m_sideLabel->setAlignment(Qt::AlignCenter);
@@ -84,6 +93,8 @@ BlindTestDialog::BlindTestDialog(QWidget *parent) : QDialog(parent)
     connect(pickB, &QPushButton::clicked, this, &BlindTestDialog::chooseSourceB);
     connect(m_toggle, &QPushButton::clicked, this, &BlindTestDialog::toggleSide);
     connect(m_finish, &QPushButton::clicked, this, &BlindTestDialog::finish);
+    connect(m_pathA, &QComboBox::currentTextChanged, this, &BlindTestDialog::onPathAEdited);
+    connect(m_pathB, &QComboBox::currentTextChanged, this, &BlindTestDialog::onPathBEdited);
     connect(m_mos, &QSlider::valueChanged, this,
             [this](int v)
             {
@@ -103,6 +114,12 @@ BlindTestDialog::BlindTestDialog(QWidget *parent) : QDialog(parent)
                                        0xFFFFFFFFu);
     applyRandomization();
     refreshView();
+}
+
+BlindTestDialog::~BlindTestDialog()
+{
+    if (m_lifetime)
+        m_lifetime->invalidate();
 }
 
 bool BlindTestDialog::revealed() const
@@ -125,6 +142,95 @@ void BlindTestDialog::applyRandomization()
     // Picking different sources starts a new blind run: the previous reveal
     // must not carry over.
     m_done = false;
+    m_hadView = false;
+}
+
+void BlindTestDialog::onPathAEdited(const QString &text)
+{
+    setSourcePath(m_sourceA, m_cacheA, text, true);
+    refreshView();
+}
+
+void BlindTestDialog::onPathBEdited(const QString &text)
+{
+    setSourcePath(m_sourceB, m_cacheB, text, true);
+    refreshView();
+}
+
+bool BlindTestDialog::setSourcePath(QString &target, CachedFrame &cache, const QString &text,
+                                    bool reroll)
+{
+    const QString path = existingPath(text);
+    if (path == target)
+        return false;
+    target = path;
+    cache = CachedFrame{};
+    if (QFileInfo::exists(path))
+        requestDecode(cache, path);
+    if (reroll)
+        applyRandomization();
+    return true;
+}
+
+void BlindTestDialog::requestDecode(CachedFrame &cache, const QString &path)
+{
+    cache.path = path;
+    cache.image = QImage();
+    cache.failed = false;
+    cache.generation = ++m_decodeGeneration;
+    const quint64 generation = cache.generation;
+    const QPointer<BlindTestDialog> self(this);
+    mviewer::application::ImageLoadingService::instance().loadAsyncCancellable(
+        path.toStdString(),
+        [self, generation, path](const mviewer::core::ImageLoadResult &result)
+        {
+            mvcore::postToMainThread(
+                [self, generation, path, result]()
+                {
+                    if (!self)
+                        return;
+                    if (self->m_cacheA.path == path)
+                        self->applyDecodedFrame(self->m_cacheA, generation, result);
+                    else if (self->m_cacheB.path == path)
+                        self->applyDecodedFrame(self->m_cacheB, generation, result);
+                });
+        },
+        mviewer::application::ImageLoadingService::defaultLoadOptions(), m_lifetime);
+}
+
+void BlindTestDialog::applyDecodedFrame(CachedFrame &cache, quint64 generation,
+                                        const mviewer::core::ImageLoadResult &result)
+{
+    if (cache.generation != generation)
+        return;
+    if (!result.success() || !result.frame || !result.frame->isValid())
+    {
+        cache.failed = true;
+        cache.image = QImage();
+        refreshView();
+        return;
+    }
+    cache.failed = false;
+    cache.sourceSize = QSize(result.frame->width(), result.frame->height());
+    cache.image = mvcore::toQImageFast(result.frame->pixels()).copy();
+    refreshView();
+}
+
+QString BlindTestDialog::currentVisiblePath() const
+{
+    if (m_currentSide == 0)
+        return m_firstSide == 0 ? m_sourceA : m_sourceB;
+    return m_secondSide == 0 ? m_sourceA : m_sourceB;
+}
+
+void BlindTestDialog::showCached(const CachedFrame &cache, bool preserveView)
+{
+    const double scale = m_view->scale();
+    const QPointF offset = m_view->offset();
+    m_view->setImage(cache.image, cache.sourceSize);
+    if (preserveView && m_hadView && scale > 0.0)
+        m_view->setTransform(scale, offset);
+    m_hadView = !cache.image.isNull();
 }
 
 void BlindTestDialog::refreshView()
@@ -133,23 +239,28 @@ void BlindTestDialog::refreshView()
     m_toggle->setEnabled(hasBoth);
     m_finish->setEnabled(hasBoth);
 
-    const QString path = (m_currentSide == 0) ? (m_firstSide == 0 ? m_sourceA : m_sourceB)
-                                              : (m_secondSide == 0 ? m_sourceA : m_sourceB);
+    const QString path = currentVisiblePath();
     if (path.isEmpty())
     {
-        m_imageLabel->setPixmap(QPixmap());
+        m_view->setImage(QImage());
+        m_hadView = false;
         m_sideLabel->setText(tr("Choose two sources to begin"));
         return;
     }
-    const QPixmap pixmap(path);
-    if (pixmap.isNull())
+    const CachedFrame &cache = (path == m_sourceA) ? m_cacheA : m_cacheB;
+    if (cache.failed)
     {
-        m_imageLabel->setPixmap(QPixmap());
+        m_view->setImage(QImage());
+        m_hadView = false;
         m_sideLabel->setText(tr("Cannot read %1").arg(describe(path)));
         return;
     }
-    m_imageLabel->setPixmap(
-        pixmap.scaled(m_imageLabel->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    if (cache.image.isNull())
+    {
+        m_sideLabel->setText(tr("Loading %1…").arg(describe(path)));
+        return;
+    }
+    showCached(cache, true);
     m_sideLabel->setText(m_done ? tr("Revealed: %1").arg(describe(path))
                                 : tr("Side %1 of 2 — identity hidden").arg(m_currentSide + 1));
 }
@@ -159,10 +270,7 @@ void BlindTestDialog::chooseSourceA()
     const QString path = QFileDialog::getOpenFileName(this, tr("Source A"), m_sourceA);
     if (path.isEmpty())
         return;
-    m_sourceA = path;
     m_pathA->setCurrentText(path);
-    applyRandomization();
-    refreshView();
 }
 
 void BlindTestDialog::chooseSourceB()
@@ -170,19 +278,19 @@ void BlindTestDialog::chooseSourceB()
     const QString path = QFileDialog::getOpenFileName(this, tr("Source B"), m_sourceB);
     if (path.isEmpty())
         return;
-    m_sourceB = path;
     m_pathB->setCurrentText(path);
-    applyRandomization();
-    refreshView();
 }
 
 void BlindTestDialog::setSources(const QString &a, const QString &b)
 {
-    m_sourceA = a;
-    m_sourceB = b;
+    const QSignalBlocker blockA(m_pathA);
+    const QSignalBlocker blockB(m_pathB);
     m_pathA->setCurrentText(a);
     m_pathB->setCurrentText(b);
-    applyRandomization();
+    const bool changedA = setSourcePath(m_sourceA, m_cacheA, a, false);
+    const bool changedB = setSourcePath(m_sourceB, m_cacheB, b, false);
+    if (changedA || changedB)
+        applyRandomization();
     refreshView();
 }
 

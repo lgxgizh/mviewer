@@ -133,6 +133,13 @@ void ImageViewer::loadCvBoxes(const QString &path)
     update();
 }
 
+void ImageViewer::applyCvBoxes(const QStringList &boxes)
+{
+    const int count = d->tools.cvOverlay.loadFromBoxStrings(boxes);
+    emit statusMessageRequested(tr("CV boxes: %1 loaded").arg(count), 4000);
+    update();
+}
+
 void ImageViewer::drawAnalysisOverlay(QPainter &painter) const
 {
     d->tools.cvOverlay.draw(painter, m_view);

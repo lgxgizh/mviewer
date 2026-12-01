@@ -1,4 +1,5 @@
 #include "yuvparamsdialog.h"
+#include "core/image/QtConvert.h"
 
 #include "core/image/yuv/YuvFile.h"
 #include "core/image/yuv/YuvSource.h"
@@ -10,6 +11,7 @@
 #include <QDialogButtonBox>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QFrame>
 #include <QGroupBox>
 #include <QLabel>
 #include <QMessageBox>
@@ -115,6 +117,12 @@ void YuvParamsDialog::addFields(QFormLayout *form,
     m_summary->setWordWrap(true);
     form->addRow(m_summary);
 
+    m_preview = new QLabel(this);
+    m_preview->setObjectName(QStringLiteral("yuvParamsPreview"));
+    m_preview->setFrameShape(QFrame::StyledPanel);
+    m_previewJob.attach(m_preview);
+    form->addRow(tr("Preview:"), m_preview);
+
     m_buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(m_buttons, &QDialogButtonBox::accepted, this, &YuvParamsDialog::acceptWithChroma);
     connect(m_buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
@@ -137,7 +145,9 @@ void YuvParamsDialog::wireSignals()
     connect(m_picker, &YuvPixFmtPicker::changed, this, &YuvParamsDialog::updateSummary);
     connect(m_matrix, &QComboBox::currentIndexChanged, this, &YuvParamsDialog::updateSummary);
     connect(m_range, &QComboBox::currentIndexChanged, this, &YuvParamsDialog::updateSummary);
-    connect(m_chroma, &QComboBox::currentIndexChanged, this, &YuvParamsDialog::applyChromaUpsample);
+    // Chroma is applied only in acceptWithChroma(); saving on change used to
+    // persist a cancelled choice into the global default.
+    connect(m_chroma, &QComboBox::currentIndexChanged, this, &YuvParamsDialog::updateSummary);
 }
 
 void YuvParamsDialog::applyChromaUpsample()
@@ -242,6 +252,58 @@ void YuvParamsDialog::updateSummary()
     {
         ok->setEnabled(canAccept());
     }
+    schedulePreview();
+}
+
+void YuvParamsDialog::setSourcePath(const QString &path)
+{
+    m_sourcePath = path;
+    schedulePreview();
+}
+
+void YuvParamsDialog::schedulePreview()
+{
+    if (!m_preview)
+        return;
+    if (m_sourcePath.isEmpty())
+    {
+        m_previewJob.setPlaceholder(
+            tr("Preview is available when this dialog is opened from a file."));
+        return;
+    }
+    if (!canAccept())
+    {
+        m_previewJob.setPlaceholder(tr("Preview unavailable"));
+        return;
+    }
+    const QString path = m_sourcePath;
+    const mviewer::core::yuv::Format fmt = format();
+    const int64_t fileSize = m_fileSize;
+    const auto up = (m_chroma && m_chroma->currentIndex() == 1)
+                        ? mviewer::core::yuv::ChromaUpsample::Nearest
+                        : mviewer::core::yuv::ChromaUpsample::Bilinear;
+    m_previewJob.request(
+        [path, fmt, fileSize, up]()
+        {
+            const auto layout = mviewer::core::yuv::computeFrameLayout(fmt);
+            if (!layout)
+                return QImage();
+            mviewer::core::yuv::YuvSourceInfo info;
+            info.known = true;
+            info.format = fmt;
+            info.frameBytes = layout->frameBytes;
+            const auto count =
+                mviewer::core::yuv::computeFrameCount(fileSize, 0, 0, layout->frameBytes);
+            info.frameCount = count.frames;
+            info.trailingBytes = count.trailingBytes;
+            auto read = mviewer::core::yuv::openYuvReader(path.toStdString());
+            if (!read)
+                return QImage();
+            const ImageData image = mviewer::core::yuv::readYuvFrameImage(info, 0, read, 160, up);
+            if (image.isNull())
+                return QImage();
+            return mvcore::toQImageFast(image).copy();
+        });
 }
 
 void YuvParamsDialog::applySizePreset(int index)
@@ -309,6 +371,7 @@ bool editYuvParamsForPath(QWidget *parent, const QString &path)
     const QString fileName = QFileInfo(path).fileName();
     YuvParamsDialog dialog(fileName.isEmpty() ? path : fileName, opened.fileSize, initial,
                            opened.info.inference.sizeCandidates, saved.has_value(), parent);
+    dialog.setSourcePath(path);
     if (dialog.exec() != QDialog::Accepted)
     {
         return false;

@@ -216,6 +216,7 @@ class ImageViewer : public QOpenGLWidget
     // FFT spectrum panel + CV box overlay (report feature 10).
     void setSpectrumVisible(bool visible);
     void loadCvBoxes(const QString &path);
+    void applyCvBoxes(const QStringList &boxes);
     void drawAnalysisOverlay(QPainter &painter) const;
     void applyDisplayAdjust();
     void setAdjustPanelVisible(bool visible);
@@ -508,6 +509,7 @@ class ImageViewer : public QOpenGLWidget
     bool handleZoomKey(int key, Qt::KeyboardModifiers modifiers);
     bool handleTransformKey(int key, Qt::KeyboardModifiers modifiers);
     bool handleModeKey(int key, Qt::KeyboardModifiers modifiers);
+    bool handleScopeKey(int key, Qt::KeyboardModifiers modifiers);
     // Esc: a non-trivial drag rect, then a metadata overlay the user opened,
     // then leave the image view. A click without a drag is not a rect.
     bool handleViewerEscape();

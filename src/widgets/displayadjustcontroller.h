@@ -48,6 +48,7 @@ class DisplayAdjustController final : public QObject
     void applyCurrent();
 
     void toggle();
+    void setPanelVisible(bool visible);
     bool isPanelVisible() const;
     /// The panel, when created (nullptr before the first show). Lets a host raise
     /// or reposition it without owning it.
@@ -65,9 +66,12 @@ class DisplayAdjustController final : public QObject
     void setAutoStretch(bool on);
     void resetToIdentity();
     void loadLut();
+    void clearLut();
 
   private:
     static QString lutLabelFor(int lutSize);
+    void applyLutChrome(const mviewer::core::DisplayAdjust &adjust,
+                        class DisplayAdjustPanel *panel) const;
     /// Push values into the panel without letting it re-announce them.
     void syncPanelWidgets(const mviewer::core::DisplayAdjust &adjust);
     class Impl;

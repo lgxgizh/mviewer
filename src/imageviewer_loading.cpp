@@ -88,6 +88,7 @@ void ImageViewer::setImageImpl(const QString &path)
     const bool crossPathStandIn =
         !m_transitionImage.isNull() && !browsePathEquals(path, previousPath);
     m_currentPath = path;
+    ensureAnnotationsForCurrentPath();
     releaseColdMips(previousPath);
     m_currentIndex = indexInBrowseSequence(path);
     // Drop the prior decode and promote this path's neighbor preload.

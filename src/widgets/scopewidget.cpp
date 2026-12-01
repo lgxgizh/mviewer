@@ -2,6 +2,8 @@
 
 #include <QPainter>
 #include <QRectF>
+#include <QResizeEvent>
+#include <QToolButton>
 
 #include <algorithm>
 #include <cmath>
@@ -98,6 +100,29 @@ void drawScopeGrid(QPainter &p, const QRectF &target, int divisions)
 ScopeWidget::ScopeWidget(QWidget *parent) : QWidget(parent)
 {
     setMinimumSize(120, 96);
+    m_close = new QToolButton(this);
+    m_close->setObjectName(QStringLiteral("scopeCloseButton"));
+    m_close->setText(QStringLiteral("×"));
+    m_close->setAutoRaise(true);
+    m_close->setCursor(Qt::PointingHandCursor);
+    m_close->setToolTip(tr("Close scopes"));
+    m_close->setFixedSize(18, 18);
+    connect(m_close, &QToolButton::clicked, this, &ScopeWidget::closeRequested);
+    placeCloseButton();
+}
+
+void ScopeWidget::placeCloseButton()
+{
+    if (!m_close)
+        return;
+    m_close->move(width() - m_close->width() - 4, 4);
+    m_close->raise();
+}
+
+void ScopeWidget::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    placeCloseButton();
 }
 
 QString ScopeWidget::modeLabel(Mode mode)

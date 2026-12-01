@@ -2709,6 +2709,10 @@ ROI diff: %1%  Mean %2  Peak %3</source>
         <source>Threshold:</source>
         <translation>阈值:</translation>
     </message>
+    <message>
+        <source>Display adjust closed, press Esc again to exit</source>
+        <translation>已关闭显示调整，再按 Esc 退出</translation>
+    </message>
 </context>
 <context>
     <name>DirectoryTree</name>
@@ -3046,6 +3050,10 @@ ROI diff: %1%  Mean %2  Peak %3</source>
         <location filename="../src/exportdialog.cpp" line="587"/>
         <source>Export failed: Unknown error</source>
         <translation>导出失败: 未知错误</translation>
+    </message>
+    <message>
+        <source>When checked, EXIF and ICC metadata are omitted from the exported file.</source>
+        <translation>勾选后，导出文件将不包含 EXIF 和 ICC 元数据。</translation>
     </message>
 </context>
 <context>
@@ -4134,6 +4142,33 @@ or double-click a thumbnail to view</source>
         <source>Color Checker dE00 (selection)</source>
         <translation>24 色卡 ΔE00（当前选区）</translation>
     </message>
+    <message>
+        <source>Copied image to clipboard</source>
+        <translation>已复制图像到剪贴板</translation>
+    </message>
+    <message>
+        <source>Failed to copy to clipboard</source>
+        <translation>复制到剪贴板失败</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n annotation(s)</source>
+        <translation>
+            <numerusform>%n 条批注</numerusform>
+            <numerusform>%n 条批注</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Selection tool off</source>
+        <translation>已退出框选</translation>
+    </message>
+    <message>
+        <source>Scopes hidden (line profile is active)</source>
+        <translation>已隐藏示波器（行剖面处于活动状态）</translation>
+    </message>
+    <message>
+        <source>Scopes hidden</source>
+        <translation>已隐藏示波器</translation>
+    </message>
 </context>
 <context>
     <name>BlindTestDialog</name>
@@ -4209,6 +4244,14 @@ or double-click a thumbnail to view</source>
         <source>Could not write %1</source>
         <translation>无法写入 %1</translation>
     </message>
+    <message>
+        <source>Reveal &amp;&amp; Export</source>
+        <translation>揭晓并导出</translation>
+    </message>
+    <message>
+        <source>Loading %1…</source>
+        <translation>正在加载 %1…</translation>
+    </message>
 </context>
 <context>
     <name>PythonScriptDialog</name>
@@ -4276,6 +4319,28 @@ or double-click a thumbnail to view</source>
         <source>  box %1</source>
         <translation>  框 %1</translation>
     </message>
+    <message>
+        <source>Apply boxes to viewer</source>
+        <translation>将检测框叠加到查看器</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>正在取消…</translation>
+    </message>
+    <message>
+        <source>Protocol (no shell, no in-process import):
+  the runner calls   &lt;interpreter&gt; &lt;script&gt; &lt;request.json&gt; &lt;response.json&gt;
+  request  = {&quot;image&quot;: &quot;&lt;absolute path&gt;&quot;, &quot;args&quot;: {…}}
+  response = {&quot;ok&quot;: true, &quot;message&quot;: &quot;...&quot;, &quot;boxes&quot;: [[x, y, w, h, &quot;label&quot;], …]}
+           or {&quot;ok&quot;: false, &quot;message&quot;: &quot;why&quot;}
+The script has 30 seconds and inherits a cleaned environment.</source>
+        <translation>协议（无 shell、不在进程内导入）：
+  运行器调用   &lt;interpreter&gt; &lt;script&gt; &lt;request.json&gt; &lt;response.json&gt;
+  请求  = {&quot;image&quot;: &quot;&lt;绝对路径&gt;&quot;, &quot;args&quot;: {…}}
+  响应 = {&quot;ok&quot;: true, &quot;message&quot;: &quot;...&quot;, &quot;boxes&quot;: [[x, y, w, h, &quot;label&quot;], …]}
+           或 {&quot;ok&quot;: false, &quot;message&quot;: &quot;why&quot;}
+脚本限时 30 秒，并使用清理过的环境。</translation>
+    </message>
 </context>
 <context>
     <name>DisplayAdjustPanel</name>
@@ -4303,6 +4368,26 @@ or double-click a thumbnail to view</source>
         <source>Reset</source>
         <translation>重置</translation>
     </message>
+    <message>
+        <source>Close display adjust</source>
+        <translation>关闭显示调整</translation>
+    </message>
+    <message>
+        <source>Double-click to reset exposure to 0 EV</source>
+        <translation>双击可将曝光重置为 0 EV</translation>
+    </message>
+    <message>
+        <source>Double-click to reset gamma to 1.00</source>
+        <translation>双击可将 Gamma 重置为 1.00</translation>
+    </message>
+    <message>
+        <source>Clear LUT</source>
+        <translation>清除 LUT</translation>
+    </message>
+    <message>
+        <source>Remove the 3D LUT without resetting exposure or gamma</source>
+        <translation>仅移除 3D LUT，不重置曝光和 Gamma</translation>
+    </message>
 </context>
 <context>
     <name>ScopeWidget</name>
@@ -4329,6 +4414,10 @@ or double-click a thumbnail to view</source>
     <message>
         <source>%1 samples · mean luma %2</source>
         <translation>%1 个采样 · 平均亮度 %2</translation>
+    </message>
+    <message>
+        <source>Close scopes</source>
+        <translation>关闭示波器</translation>
     </message>
 </context>
 <context>
@@ -6454,6 +6543,22 @@ Build: %2</source>
         <source>Session Package</source>
         <translation>会话包</translation>
     </message>
+    <message>
+        <source>Open File…</source>
+        <translation>打开文件…</translation>
+    </message>
+    <message>
+        <source>Open file (Ctrl+Shift+O)</source>
+        <translation>打开文件 (Ctrl+Shift+O)</translation>
+    </message>
+    <message>
+        <source>Recent Folders</source>
+        <translation>最近的文件夹</translation>
+    </message>
+    <message>
+        <source>Clear search and EXIF filters</source>
+        <translation>清除搜索和 EXIF 筛选</translation>
+    </message>
 </context>
 <context>
     <name>MetadataModel</name>
@@ -7406,6 +7511,14 @@ Build: %2</source>
         <location filename="../src/preferencesdialog.cpp" line="1"/>
         <source>Gray</source>
         <translation>灰度图</translation>
+    </message>
+    <message>
+        <source>Takes effect after saving preferences, without restarting. The MVIEWER_GPU environment variable still overrides this setting.</source>
+        <translation>保存首选项后生效，无需重启。环境变量 MVIEWER_GPU 仍会覆盖此设置。</translation>
+    </message>
+    <message>
+        <source>V Channel</source>
+        <translation>V 通道</translation>
     </message>
 </context>
 <context>
@@ -8661,6 +8774,18 @@ to:
         <source>Nearest (sample-accurate)</source>
         <translation>最近邻（样本精确）</translation>
     </message>
+    <message>
+        <source>Preview is available when this dialog is opened from a file.</source>
+        <translation>从文件打开此对话框时可以使用预览。</translation>
+    </message>
+    <message>
+        <source>Preview unavailable</source>
+        <translation>预览不可用</translation>
+    </message>
+    <message>
+        <source>Preview:</source>
+        <translation>预览：</translation>
+    </message>
 </context>
 <context>
     <name>YuvPixFmtPicker</name>
@@ -9081,6 +9206,63 @@ to:
         <location filename="../src/plainrawparamsdialog.cpp" line="1"/>
         <source>Gray Parameters</source>
         <translation>灰度参数</translation>
+    </message>
+    <message>
+        <source>Click a size to apply it.</source>
+        <translation>单击尺寸即可应用。</translation>
+    </message>
+    <message>
+        <source>Preview is available when this dialog is opened from a file.</source>
+        <translation>从文件打开此对话框时可以使用预览。</translation>
+    </message>
+    <message>
+        <source>Preview unavailable</source>
+        <translation>预览不可用</translation>
+    </message>
+</context>
+<context>
+    <name>CompareAdjustedExportJob</name>
+    <message>
+        <source>Export failed: adjustment processing failed</source>
+        <translation>导出失败：调整处理失败</translation>
+    </message>
+    <message>
+        <source>Export failed: cannot write file</source>
+        <translation>导出失败：无法写入文件</translation>
+    </message>
+    <message>
+        <source>Tuning result exported: %1</source>
+        <translation>已导出调色结果：%1</translation>
+    </message>
+    <message>
+        <source>Export failed: unable to decode the full-resolution image</source>
+        <translation>导出失败：无法解码全分辨率图像</translation>
+    </message>
+</context>
+<context>
+    <name>DisplayAdjustController</name>
+    <message>
+        <source>3D LUT loaded</source>
+        <translation>已加载 3D LUT</translation>
+    </message>
+    <message>
+        <source>3D LUT: %1^3</source>
+        <translation>3D LUT：%1^3</translation>
+    </message>
+    <message>
+        <source>Could not load the 3D LUT: %1</source>
+        <translation>无法加载 3D LUT：%1</translation>
+    </message>
+</context>
+<context>
+    <name>ParamsPreview</name>
+    <message>
+        <source>Updating preview…</source>
+        <translation>正在更新预览…</translation>
+    </message>
+    <message>
+        <source>Preview unavailable</source>
+        <translation>预览不可用</translation>
     </message>
 </context>
 </TS>

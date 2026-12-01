@@ -7,6 +7,8 @@
 
 #include <QAction>
 #include <QLabel>
+#include <QMenu>
+#include <QPoint>
 #include <QPushButton>
 #include <QStyle>
 
@@ -81,6 +83,32 @@ void MainWindow::buildEmptyStateUi()
                 if (m_actOpenDir && m_actOpenDir->isEnabled())
                     m_actOpenDir->trigger();
             });
+
+    m_emptyStateOpenFile = new QPushButton(tr("Open File…"), m_thumbnailPanel);
+    m_emptyStateOpenFile->setObjectName(QStringLiteral("emptyStateOpenFileButton"));
+    m_emptyStateOpenFile->setCursor(Qt::PointingHandCursor);
+    m_emptyStateOpenFile->setFixedHeight(metrics::kControlHeight + metrics::kSpace4);
+    m_emptyStateOpenFile->setToolTip(tr("Open file (Ctrl+Shift+O)"));
+    connect(m_emptyStateOpenFile, &QPushButton::clicked, this,
+            [this]
+            {
+                if (m_actOpenFile && m_actOpenFile->isEnabled())
+                    m_actOpenFile->trigger();
+            });
+
+    m_emptyStateRecent = new QPushButton(tr("Recent Folders"), m_thumbnailPanel);
+    m_emptyStateRecent->setObjectName(QStringLiteral("emptyStateRecentButton"));
+    m_emptyStateRecent->setCursor(Qt::PointingHandCursor);
+    m_emptyStateRecent->setFixedHeight(metrics::kControlHeight + metrics::kSpace4);
+    connect(m_emptyStateRecent, &QPushButton::clicked, this,
+            [this]
+            {
+                if (!m_recentMenu)
+                    return;
+                m_recentMenu->popup(
+                    m_emptyStateRecent->mapToGlobal(QPoint(0, m_emptyStateRecent->height())));
+            });
+
     updateEmptyState();
 
     // Empty-folder hint: a directory is open but nothing is displayable
@@ -91,6 +119,15 @@ void MainWindow::buildEmptyStateUi()
                       hintCardHtml(tr("No images to display in this folder"),
                                    tr("Try clearing the filter or choosing another folder")));
     m_emptyFolderLabel->hide();
+
+    m_emptyFolderClear = new QPushButton(tr("Clear Filters"), m_thumbnailPanel);
+    m_emptyFolderClear->setObjectName(QStringLiteral("emptyFolderClearFiltersButton"));
+    m_emptyFolderClear->setProperty("primary", true);
+    m_emptyFolderClear->setCursor(Qt::PointingHandCursor);
+    m_emptyFolderClear->setFixedHeight(metrics::kControlHeight + metrics::kSpace4);
+    m_emptyFolderClear->setToolTip(tr("Clear search and EXIF filters"));
+    m_emptyFolderClear->hide();
+    connect(m_emptyFolderClear, &QPushButton::clicked, this, &MainWindow::clearTransientFilters);
 }
 
 void MainWindow::layoutEmptyState()
@@ -98,20 +135,42 @@ void MainWindow::layoutEmptyState()
     if (!m_emptyState || !m_thumbnailPanel)
         return;
     const QRect area = m_thumbnailPanel->rect();
-    if (!m_emptyStateOpen)
+    QList<QPushButton *> buttons;
+    if (m_emptyStateOpen)
+        buttons.append(m_emptyStateOpen);
+    if (m_emptyStateOpenFile)
+        buttons.append(m_emptyStateOpenFile);
+    if (m_emptyStateRecent && m_recentMenu && !m_recentMenu->actions().isEmpty() &&
+        m_recentMenu->actions().constFirst()->isEnabled())
+        buttons.append(m_emptyStateRecent);
+    else if (m_emptyStateRecent)
+        m_emptyStateRecent->hide();
+
+    if (buttons.isEmpty())
     {
         m_emptyState->setGeometry(area);
         return;
     }
-    // Text block and button are centred together as one group.
-    m_emptyStateOpen->adjustSize();
-    const int buttonW = qMax(m_emptyStateOpen->sizeHint().width(), 160);
-    const int buttonH = m_emptyStateOpen->height();
+    int buttonW = 160;
+    int buttonH = 0;
+    for (QPushButton *button : buttons)
+    {
+        button->adjustSize();
+        buttonW = qMax(buttonW, button->sizeHint().width());
+        buttonH = qMax(buttonH, button->height());
+    }
     const int textH = qMin(area.height(), m_emptyState->heightForWidth(area.width()));
-    const int groupH = textH + metrics::kSpace8 + buttonH;
+    const int stackH = buttons.size() * buttonH + (buttons.size() - 1) * metrics::kSpace4;
+    const int groupH = textH + metrics::kSpace8 + stackH;
     const int top = area.top() + qMax(0, (area.height() - groupH) / 2);
     m_emptyState->setGeometry(area.left(), top, area.width(), qMax(textH, 1));
-    m_emptyStateOpen->setGeometry(area.left() + (area.width() - buttonW) / 2,
-                                  top + textH + metrics::kSpace8, buttonW, buttonH);
-    m_emptyStateOpen->raise();
+    int y = top + textH + metrics::kSpace8;
+    const int x = area.left() + (area.width() - buttonW) / 2;
+    for (QPushButton *button : buttons)
+    {
+        button->setGeometry(x, y, buttonW, buttonH);
+        button->raise();
+        button->show();
+        y += buttonH + metrics::kSpace4;
+    }
 }

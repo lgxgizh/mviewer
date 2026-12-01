@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/image/yuv/YuvFormat.h"
+#include "widgets/paramspreview.h"
 
 #include <QDialog>
 #include <QString>
@@ -31,6 +32,7 @@ class YuvParamsDialog : public QDialog
     bool canAccept() const;
     QString summaryText() const;
 
+    void setSourcePath(const QString &path);
     void setFrameSize(int w, int h);
     // Selects the controls for a pixel-format name (e.g. "nv12", "p010le");
     // unknown names are ignored.
@@ -46,6 +48,7 @@ class YuvParamsDialog : public QDialog
     void forgetSaved();
     void applyChromaUpsample();
     void acceptWithChroma();
+    void schedulePreview();
 
   private:
     void addFields(QFormLayout *form, const std::vector<std::pair<int, int>> &sizeCandidates,
@@ -62,6 +65,9 @@ class YuvParamsDialog : public QDialog
     QComboBox *m_chroma = nullptr;
     QComboBox *m_range = nullptr;
     QLabel *m_summary = nullptr;
+    QLabel *m_preview = nullptr;
+    QString m_sourcePath;
+    mviewer::ui::ParamsPreview m_previewJob;
     QDialogButtonBox *m_buttons = nullptr;
 };
 

@@ -560,6 +560,19 @@ target_include_directories(yuv_params_dialog_tests PRIVATE ${CMAKE_CURRENT_SOURC
 add_test(NAME yuv_params_dialog_tests COMMAND yuv_params_dialog_tests)
 set_tests_properties(yuv_params_dialog_tests PROPERTIES RUN_SERIAL TRUE TIMEOUT 20)
 
+# Wheel / trackpad zoom factor helper (header-only).
+add_executable(wheel_zoom_tests
+    ${CMAKE_SOURCE_DIR}/tests/test_wheel_zoom.cpp
+)
+target_link_libraries(wheel_zoom_tests
+    PRIVATE
+        Qt6::Gui
+        Qt6::Core
+)
+target_compile_features(wheel_zoom_tests PRIVATE cxx_std_20)
+target_include_directories(wheel_zoom_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME wheel_zoom_tests COMMAND wheel_zoom_tests)
+
 # ADR 032: two-file YUV PSNR / SSIM compare dialog (worker thread, cancel, report).
 mviewer_add_test(yuv_compare_dialog_tests
     SRCS ${CMAKE_SOURCE_DIR}/tests/test_yuv_compare_dialog.cpp

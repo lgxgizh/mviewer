@@ -4,6 +4,7 @@
 
 #include "core/analysis/PixelInspector.h"
 #include "core/render/Viewport.h"
+#include "widgets/WheelZoom.h"
 
 #include <QKeyEvent>
 #include <QWheelEvent>
@@ -14,16 +15,6 @@
 
 namespace
 {
-// angleDelta is zero for many precision trackpads; pixelDelta still has a sign.
-int verticalWheelDelta(const QWheelEvent *event)
-{
-    if (!event)
-        return 0;
-    if (event->angleDelta().y() != 0)
-        return event->angleDelta().y();
-    return event->pixelDelta().y();
-}
-
 // Pan by a screen delta. `all` adds the delta to every pane's own offset and to
 // the shared offset (L3: local Ctrl+wheel anchors survive a sync pan); otherwise
 // only `pane` moves and the shared offset stays put. `ratio(i)` converts screen
@@ -156,11 +147,10 @@ bool CompareWorkspace::handleCellWheel(RawImageView *view, int idx, QEvent *even
     if (m_temporaryCompareActive)
         return true;
     auto *we = static_cast<QWheelEvent *>(event);
-    const int wheelDelta = verticalWheelDelta(we);
-    if (wheelDelta == 0)
-        return true; // horizontal-only wheel: consume without zooming
+    const double factor = mviewer::ui::wheelZoomFactor(we, 1.15);
+    if (factor == 1.0)
+        return true; // horizontal-only or empty wheel: consume without zooming
     noteCompareInteraction();
-    const double factor = wheelDelta > 0 ? 1.15 : 1.0 / 1.15;
     // Transform anchors are center-relative (RawImageView pan delta).
     const QPoint pos = we->position().toPoint();
     const bool localOnly = (we->modifiers() & Qt::ControlModifier) != 0;
@@ -295,10 +285,9 @@ bool CompareWorkspace::handleCellEvent(RawImageView *view, int idx, QEvent *even
 bool CompareWorkspace::handleCanvasWheel(QEvent *event)
 {
     auto *we = static_cast<QWheelEvent *>(event);
-    const int delta = verticalWheelDelta(we);
-    if (delta == 0)
+    const double factor = mviewer::ui::wheelZoomFactor(we, 1.15);
+    if (factor == 1.0)
         return true;
-    const double factor = delta > 0 ? 1.15 : 1.0 / 1.15;
     const bool localOnly = (we->modifiers() & Qt::ControlModifier) != 0;
     const QRect cr = canvasRect();
     const QPoint pos = we->position().toPoint();

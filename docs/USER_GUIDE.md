@@ -70,7 +70,7 @@ In the app: **Help → User Guide** (shown in the current UI language). Full key
    - **L**: pixel link markers (compare the RGB and Δ of corresponding pixels across images).
    - **X**: swap the A / B panes.
    - The images to compare are chosen in Browse; Compare no longer steps to a previous / next group.
-   - **Esc**: clears the ROI selection first; press Esc again to exit Compare.
+   - **Esc**: closes Display Adjust first if it is open, then clears any ROI (including unsynced per-pane boxes); press Esc again to exit Compare.
 7. **Rotate / flip in Compare is a preview**:
    - Side-panel buttons or **Ctrl+R** / **Ctrl+Shift+R** / **Ctrl+Shift+H** / **Ctrl+Alt+V** change only the current pane's display and **do not overwrite the original file**.
    - The target is the pane picked for editing, otherwise the pane under the cursor / the locked reference; without a target the status bar says so instead of silently changing pane 1.
@@ -228,7 +228,7 @@ A `.raw` file is always treated as a headerless sensor dump (Bayer or mono sampl
 | **Ctrl+Shift+H** / **Ctrl+Alt+V** | Preview-flip the current pane (file not written) |
 | **Ctrl+C** / **Ctrl+S** | Copy / save what is on screen, including ROI boxes and statistics chips (also while Space is held) |
 | **Ctrl+Shift+C** | Copy the focused image's full path |
-| **Esc** | Clear the ROI selection or exit Compare |
+| **Esc** | Close Display Adjust, clear any ROI, or exit Compare |
 | **?** | Bottom hint strip |
 
 ### Browse window
