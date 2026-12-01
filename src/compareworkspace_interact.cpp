@@ -4,7 +4,7 @@
 
 #include "core/analysis/PixelInspector.h"
 #include "core/render/Viewport.h"
-#include "core/render/WheelZoom.h"
+#include "widgets/WheelZoom.h"
 
 #include <QKeyEvent>
 #include <QWheelEvent>

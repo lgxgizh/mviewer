@@ -17,7 +17,7 @@
 #include "gpu/ImageBlitterShader.h"
 #include "widgets/displayadjustcontroller.h"
 
-#include "core/render/WheelZoom.h"
+#include "widgets/WheelZoom.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QCloseEvent>

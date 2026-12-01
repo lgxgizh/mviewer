@@ -1,7 +1,7 @@
 // Magnitude-aware wheel zoom: one notched click is exactly `step`,
 // small trackpad deltas scale by |delta|/120, and a single event is
 // clamped to two notches.
-#include "core/render/WheelZoom.h"
+#include "widgets/WheelZoom.h"
 
 #include <QCoreApplication>
 #include <QPoint>

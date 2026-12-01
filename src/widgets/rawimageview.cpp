@@ -6,8 +6,8 @@
 
 #include "core/analysis/ImageOverlay.h"
 #include "core/image/QtConvert.h"
-#include "core/render/WheelZoom.h"
 #include "core/render/ZoomPercent.h"
+#include "widgets/WheelZoom.h"
 
 #include <QEvent>
 #include <QMouseEvent>
