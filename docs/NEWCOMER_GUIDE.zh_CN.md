@@ -4,7 +4,7 @@
 
 这是一份面向第一次打开 MViewer 的说明书：先认识软件是做什么的，再沿着一条五分钟路径走一遍，然后按功能分区说明「它能做什么、从哪里打开」。完整快捷键表请看 [使用说明](USER_GUIDE.zh_CN.md)，或在软件里按 **F1**（帮助 → 键盘快捷键）。应用内「帮助 → 使用说明」是一份更短的日常路径摘要。
 
-本文对应当前发行版 **v1.0.237**。安装包请以 [GitHub Releases](https://github.com/lgxgizh/mviewer/releases) 上的最新版本为准。
+本文对应当前发行版 **v1.0.238**。安装包请以 [GitHub Releases](https://github.com/lgxgizh/mviewer/releases) 上的最新版本为准。
 
 ---
 
