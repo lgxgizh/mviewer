@@ -43,7 +43,7 @@ You can still open everyday photos with it, but it earns its keep when two pictu
 The official packages on [GitHub Releases](https://github.com/lgxgizh/mviewer/releases) are for **Windows**:
 
 - `MViewer-<version>-Setup.exe` — installer, with Start Menu and desktop shortcuts and an uninstaller.
-- `MViewer-<version>-portable.zip` — portable zip; extract and run. You do not need a separate Qt or Visual C++ install.
+- `MViewer-<version>-portable.zip` — portable zip; extract and run. You do not need a separate Qt install. The package tries to include the Visual C++ runtime DLLs; if those were not found when it was built, a clean Windows machine without `vc_redist` may still need the Visual C++ redistributable.
 
 **Linux** is also a supported platform. You can build from source with `build.sh` in the repository (see the project [README](../README.md) and [docs/build.md](build.md)). GitHub Releases currently publish the Windows installer and portable zip only; there is no Linux package attached to the release.
 
@@ -65,11 +65,13 @@ The main window is roughly:
 ┌─────────────────────────────────────────────────────────────┐
 │  Menus: File / Edit / View / Tools / Help                    │
 ├─────────────────────────────────────────────────────────────┤
-│  Toolbar: back, forward, up, path box, refresh, view & sort  │
+│  Toolbar: back, forward, up, path box, refresh;              │
+│           right side: view segment, file type, Compare,      │
+│           filename filter                                    │
 ├────────────┬────────────────────────────────────────────────┤
 │  Sidebar   │  Thumbnail gallery (grid / list / details /     │
-│  Folders   │  filmstrip, …). Filename filter, subfolders,    │
-│  Preview   │  and advanced filters sit above the gallery.    │
+│  Folders   │  filmstrip, …). Sort and Advanced Filter sit    │
+│  Preview   │  above the gallery.                             │
 ├────────────┴────────────────────────────────────────────────┤
 │  Status bar: selection, image info, prompts                  │
 └─────────────────────────────────────────────────────────────┘
@@ -115,34 +117,34 @@ More compare detail and the full key tables are in the [User Guide](USER_GUIDE.m
 
 - **Ctrl+click** / **Shift+click** to multi-select; **Ctrl+A** selects all, **Ctrl+Shift+A** deselects, **Ctrl+Shift+I** inverts the selection.
 - **←** / **→** previous / next (wrapping); **Home** / **End** first / last; **PageUp** / **PageDown** jump a page of 10. The same keys work in the viewer.
-- **Alt+←** / **Alt+→** move back / forward in this session’s browse history; **Ctrl+Alt+←** / **Ctrl+Alt+→** move between directories you have opened. Mouse side buttons also walk directory history.
+- **Alt+←** / **Alt+→** move back / forward in this session’s browse history; **Ctrl+Alt+←** / **Ctrl+Alt+→** move between directories you have opened. In the viewer, and in the split / triple browse panes, the mouse side buttons also walk directory history.
 - **Alt+↑** goes up one level; **F5** refreshes the tree and the gallery.
 
 ### Gallery views and thumbnail size
 
-Use the view-mode combo on the toolbar, or these shortcuts:
+The toolbar has a three-button view segment: **Grid**, **Details**, and **Filmstrip**. Clicking **Grid** switches to grid view; the Grid button also stays lit for Large icons / Small icons / Compact. Clicking **Details** switches to details view (List also lights that button). You can also use these shortcuts:
 
 | View | How to open it |
 | --- | --- |
-| Grid | **Ctrl+1**, or **G** |
-| Large icons | “Large icons” in the view-mode combo |
+| Grid | **Ctrl+1**, or **G**, or the **Grid** button |
+| Large icons | No toolbar button or shortcut. Set **Default view mode** to **Large icons** under **Tools → Preferences... → General**; the current gallery switches and the Grid button stays lit |
 | Small icons | **Ctrl+5** |
 | List | **Ctrl+2** |
-| Details | **Ctrl+3**, or **D** |
-| Filmstrip | **Ctrl+4** |
+| Details | **Ctrl+3**, or **D**, or the **Details** button |
+| Filmstrip | **Ctrl+4**, or the **Filmstrip** button |
 | Compact | **Ctrl+6** |
 
 With focus in the gallery, **Ctrl++** / **Ctrl+-** change thumbnail size and **Ctrl+Alt+9** resets it. **Ctrl+0** always fits the current image to the window (and does the same in the viewer).
 
 ### Sort, filter, and search
 
-The toolbar **Sort:** control can sort by **File Name**, **Date**, **Size**, **Resolution**, **Type**, **Camera**, or **Lens**. The arrow switches ascending / descending. Ties are broken by file name.
+The **Sort:** control above the gallery can sort by **File Name**, **Date**, **Size**, **Resolution**, **Type**, **Camera**, or **Lens**. The arrow switches ascending / descending. Ties are broken by file name.
 
-The box above the gallery **filters by filename** (placeholder: “Filter by filename...”). **Include Subfolders** scans into subdirectories; **Metadata** extends the filter to metadata. **Advanced Filter** adds camera, lens, ISO, **Recently viewed**, and file-type filters. **Clear Filters** drops the current conditions; **Reset Filters** clears every search and filter.
+The box on the right of the toolbar **filters by filename** (placeholder: “Filter by filename...”). Next to it is the **file type** multi-select. **Advanced Filter**, on the sort bar above the gallery, adds camera, lens, and ISO filters, plus the **Include Subfolders**, **Metadata**, and **Recently viewed** checkboxes. **Include Subfolders** scans into subdirectories; **Metadata** extends the filename filter to metadata. **Clear Filters** clears the filename, camera / lens / ISO, **Include Subfolders**, **Metadata**, and **Recently viewed** conditions. **Reset Filters** clears the search box and **Recently viewed**. Neither button turns the default-hidden file-type groups back on.
 
 For a fuller search, use **View → Global Search** (**Ctrl+Shift+F**). The panel can search file names, metadata, analysis results, or paths, and has **Rebuild Index**.
 
-**Note:** camera RAW and headerless gray images (`.gray` / `.grey`) are hidden by the type filter by default. If those files are in the folder but you do not see them, open the type filter and show the matching groups.
+**Note:** the type filter hides **camera RAW** and **headerless gray** (`.gray` / `.grey`) by default. **Sensor dumps (`.raw`) stay visible** by default; do not confuse them with camera RAW. If camera RAW or `.gray` / `.grey` files are in the folder but you do not see them, open the type filter and check the matching groups.
 
 ### Split and triple browse
 
@@ -274,7 +276,7 @@ Overlay opacity and checkerboard size sliders appear with their mode. **,** / **
 ### ROI, sync, and pane actions
 
 - **Right-drag** draws an ROI. A right-click without dragging opens the pane menu (including **Export Adjusted Image...**); dragging still draws an ROI.
-- The box header shows the reference label (A / B). The HUD shows region statistics. Multi-level synchronized selection and TSV measurement export are supported. **Alt+Arrow** nudges the ROI (**Shift+Alt** steps by 10 pixels).
+- The box header shows the reference label (A / B). The HUD shows region statistics. Multi-level synchronized selection and TSV measurement export are supported. **Alt+Arrow** moves the ROI by 1 pixel; **Shift+Arrow** moves it by 10. **Ctrl+Alt+Arrow** resizes the ROI (add **Shift** for a 10-pixel step).
 - **Z** / **D** toggle sync zoom / sync pan. **Ctrl+wheel** / **Ctrl+drag** zoom or pan only the image under the pointer, even when sync is on.
 - **R** is the synced crosshair; **L** is the pixel link (RGB and delta at corresponding points); **X** swaps the current image with the reference.
 - **Alt+R** toggles synced rotate / flip (when checked, it applies to all compare images).
@@ -296,7 +298,7 @@ The sidebar buttons or **Ctrl+R** / **Ctrl+Shift+R** / **Ctrl+Shift+H** / **Ctrl
 
 With one image selected, press **Ctrl+U** (**Tools → USM Sharpen Compare...**; also on the gallery and viewer context menus). The dialog opens maximized, original on the left and the sharpened result on the right.
 
-**Preset** templates provide starting points (general, mild detail, portrait skin, landscape/architecture, strong edges). Editing amount, radius, or threshold switches the preset to custom. **Sharpen luma only** helps avoid color fringing.
+**Preset** templates provide starting points. The UI names are **Standard General Sharpen**, **Light detail boost**, **Portrait Skin Protection**, **Landscape and architecture clarity**, and **Strong edge enhancement**. Editing amount, radius, or threshold switches the preset to **Custom**. **Sharpen luma only** helps avoid color fringing.
 
 Hold **Space** to see the other side under the pointer. **0** fits the window, **1** is 100%, **2** is 200%. **Ctrl+C** copies the sharpened result; **Ctrl+S** saves it as a new file. The **original is not overwritten**.
 
@@ -344,7 +346,7 @@ The full RAW / gray parameter reference is in the [User Guide](USER_GUIDE.md), s
 
 - **File → Save Workspace** / **Open Workspace**: a `.mvws` file stores the open directory, the compare image set, ROI coordinates, and compare-session state such as zoom and pan, so you can restore the scene later or on another machine.
 - **File → Save Project** / **Open Project**: a `.mvproj` file stores a fuller project (dataset roots, multiple workspaces, and evaluation configuration).
-- If the app did not close normally, the next launch may show **Restore Last Session** (“The last session did not close normally. Restore the last viewed images and directory?”). Crash dumps are written under the per-user `MViewer/crash-reports` folder, and a **Crash Report** prompt may appear.
+- If the app did not close normally, the next launch may show **Restore Last Session** (“The last session did not close normally. Restore the last viewed images and directory?”). Crash dumps are written to `crash-reports` under the application data directory (`%APPDATA%\MViewer\crash-reports` on Windows), and a **Crash Report** prompt may appear.
 
 ---
 
@@ -394,7 +396,7 @@ A few keys mean different things in Browse, the viewer, and Compare — this is 
 | **L** | — | Line profile | Pixel link | — |
 | **R** | — | Marquee / ROI mode | Synced crosshair | — |
 | **1** | — | 100% actual size | Hold to preview image 1 | 100% |
-| **Ctrl+1** | Grid view | Grid view (when back in the gallery) | 100% actual size | — |
+| **Ctrl+1** | Grid view | — (the viewer does not handle this shortcut, and it does not change the gallery) | 100% actual size | — |
 | **Space** | Quick-compare with the next image | Quick-compare; play / pause an animation | Hold to show the other side | Hold to show the other side |
 | **Ctrl+R** | Rotate and write the file | Rotate and write the file | Preview rotate (no write) | — |
 | **Ctrl+C** | Copy the selected files | Copy image pixels | Copy the on-screen view (including ROI chips) | Copy the sharpened result |
