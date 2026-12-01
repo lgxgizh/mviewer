@@ -196,7 +196,7 @@ The viewer is a separate window. Besides zoom and paging, it offers channel isol
 - **View → Zoom Presets**: 50%, 100% (Actual Size), 200%, 400%, 800% (Pixel Grid).
 - **View → Pixel Grid** shows the inspection grid at 800% and above.
 - **Ctrl+L** (viewer context menu “Lock Zoom Ratio”) locks the zoom.
-- **F11** toggles full screen; **Esc** leaves the current tool (annotate, line profile, box select), then closes Display Adjust / scopes / the FFT spectrum, then clears a ROI, then closes the info overlay, leaves full screen, or closes the viewer.
+- **F11** toggles full screen; **Esc** leaves annotate or the line-profile tool first, then closes Display Adjust / scopes / the FFT spectrum, then clears a real ROI (and leaves box-select mode). A click without a real drag does not take an extra Esc. After that it closes the info overlay, leaves full screen, or closes the viewer.
 
 ### Channels, zebra, and false color
 

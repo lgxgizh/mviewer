@@ -153,12 +153,7 @@ QWidget *PreferencesDialog::buildGeneralTab(QSettings &s)
     m_confirmModifyFile->setChecked(s.value("confirmModifyFile", true).toBool());
     gl->addRow(m_confirmModifyFile);
 
-    m_gpuAcceleration = new QCheckBox(tr("Enable GPU hardware-accelerated rendering"));
-    m_gpuAcceleration->setToolTip(
-        tr("Takes effect after saving preferences, without restarting. "
-           "The MVIEWER_GPU environment variable still overrides this setting."));
-    m_gpuAcceleration->setChecked(s.value("gpuAcceleration", true).toBool());
-    gl->addRow(m_gpuAcceleration);
+    addGpuAccelerationRow(gl, s);
 
     m_colorManagement = new QCheckBox(tr("Enable color management (CMS)"));
     m_colorManagement->setToolTip(tr("When enabled, convert colors using the display ICC profile; "
@@ -198,6 +193,16 @@ QWidget *PreferencesDialog::buildGeneralTab(QSettings &s)
     addCacheRows(gl, s);
 
     return general;
+}
+
+void PreferencesDialog::addGpuAccelerationRow(QFormLayout *gl, QSettings &s)
+{
+    m_gpuAcceleration = new QCheckBox(tr("Enable GPU hardware-accelerated rendering"));
+    m_gpuAcceleration->setToolTip(
+        tr("Takes effect after saving preferences, without restarting. "
+           "The MVIEWER_GPU environment variable still overrides this setting."));
+    m_gpuAcceleration->setChecked(s.value("gpuAcceleration", true).toBool());
+    gl->addRow(m_gpuAcceleration);
 }
 
 // Review P2-3: disk cache limits and Clear caches (applied in accept()).
