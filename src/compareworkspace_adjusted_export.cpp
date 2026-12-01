@@ -24,9 +24,11 @@ QString exportedName(const std::string &outPath)
 }
 } // namespace
 
-void CompareAdjustedExportJob::finishAdjustAndEncode(
-    const Request &request, ImageData pixels, const TaskScheduler::TaskContext &context,
-    uint64_t generation, const std::shared_ptr<Shared> &shared)
+void CompareAdjustedExportJob::finishAdjustAndEncode(const Request &request,
+                                                     const ImageData &pixels,
+                                                     const TaskScheduler::TaskContext &context,
+                                                     uint64_t generation,
+                                                     const std::shared_ptr<Shared> &shared)
 {
     const auto stopped = [&]() { return cancelled(request.cancel, &context); };
     if (stopped())
@@ -46,14 +48,15 @@ void CompareAdjustedExportJob::finishAdjustAndEncode(
             ? QStringLiteral("Tuning result exported: %1").arg(exportedName(request.outPath))
             : failure;
     const int msec = failure.isEmpty() ? 5000 : 6000;
-    mvcore::postToMainThread([shared, generation, text, msec]()
-                             {
-                                 if (!shared->alive.load(std::memory_order_acquire) ||
-                                     shared->generation.load(std::memory_order_acquire) != generation)
-                                     return;
-                                 if (shared->status)
-                                     shared->status(text, msec);
-                             });
+    mvcore::postToMainThread(
+        [shared, generation, text, msec]()
+        {
+            if (!shared->alive.load(std::memory_order_acquire) ||
+                shared->generation.load(std::memory_order_acquire) != generation)
+                return;
+            if (shared->status)
+                shared->status(text, msec);
+        });
 }
 
 CompareAdjustedExportJob::CompareAdjustedExportJob(
@@ -98,7 +101,8 @@ void CompareAdjustedExportJob::start(const std::string &sourcePath, int frameInd
     launch(sourcePath, frameIndex, std::move(request));
 }
 
-void CompareAdjustedExportJob::launch(std::string sourcePath, int frameIndex, Request request)
+void CompareAdjustedExportJob::launch(const std::string &sourcePath, int frameIndex,
+                                      const Request &request)
 {
     m_generation = m_shared->generation.load(std::memory_order_acquire);
     m_cancel = request.cancel;
@@ -126,7 +130,7 @@ void CompareAdjustedExportJob::launch(std::string sourcePath, int frameIndex, Re
                     {
                         if (shared->status)
                             shared->status(QStringLiteral("Export failed: unable to decode the "
-                                                         "full-resolution image"),
+                                                          "full-resolution image"),
                                            6000);
                         return;
                     }
@@ -138,7 +142,8 @@ void CompareAdjustedExportJob::launch(std::string sourcePath, int frameIndex, Re
                     {
                         if (shared->status)
                             shared->status(
-                                QStringLiteral("Export failed: adjustment processing failed"), 6000);
+                                QStringLiteral("Export failed: adjustment processing failed"),
+                                6000);
                         return;
                     }
                     // Registering the handle mutates job state, so it stays here on
@@ -163,7 +168,7 @@ void CompareAdjustedExportJob::launch(std::string sourcePath, int frameIndex, Re
                     return;
                 if (shared->status)
                     shared->status(QStringLiteral("Export failed: unable to decode the "
-                                                 "full-resolution image"),
+                                                  "full-resolution image"),
                                    6000);
             });
 }

@@ -53,10 +53,14 @@
 #include <string>
 #include <vector>
 
-class QDialog; class QJsonObject;
-class QStackedLayout; class QTableWidget;
-class HistogramWidget; class RawImageView;
-class QProgressBar; class SelectionModel;
+class QDialog;
+class QJsonObject;
+class QStackedLayout;
+class QTableWidget;
+class HistogramWidget;
+class RawImageView;
+class QProgressBar;
+class SelectionModel;
 namespace mviewer::ui
 {
 class CompareSessionState;
@@ -236,6 +240,7 @@ class CompareWorkspace : public QWidget
     bool handleSyncCompareKey(QKeyEvent *event);
     bool handleZoomCompareKey(QKeyEvent *event);
     bool handleAdvancedCompareKey(QKeyEvent *event);
+    bool handleCompareSliderKey(QKeyEvent *event);
     bool handleClipboardCompareKey(QKeyEvent *event);
     void rebuildCells();
     void buildCompareCells(int count, int columns);

@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Documentation
+
+- Added a newcomer-oriented product walkthrough (`docs/NEWCOMER_GUIDE.zh_CN.md` and `docs/NEWCOMER_GUIDE.md`), with links from the README and the existing user guides.
+- The v1.0.236 notes no longer use emphasis-only `P0` / `P2` lines (markdownlint MD036); they are `####` headings.
+
+### Fixed
+
+- Split a glued pair of `#include` lines in `src/mainwindow_p.h` that made MSVC emit C4067.
+- `CompareAdjustedExportJob::launch` and `finishAdjustAndEncode` take `sourcePath`, `request`, and `pixels` by const reference (cppcheck `passedByValue`).
+- Extracted compare-window slider keys out of `CompareWorkspace::handleAdvancedCompareKey` so the lizard CCN>25 count is back at the ratchet of 41.
+
+### Tests / CI
+
+- The TSan leg no longer runs `browse_rotate_thumbnail_tests`. That widget paint test was pulled in by the `thumbnail` name regex and reports a QtGui allocator race during `QPixmap` / thread-pool teardown from `drawCardShadow`, not a race in MViewer state. Same class of exclusion as the other widget suites already kept off that leg.
+
 ## [1.0.237] - 2026-11-27
 
 ### Fixed — why `Ctrl+R` still blanked the thumbnail on a real setup
@@ -34,7 +49,7 @@ placeholder alive whenever more than one pane existed or Details/List was active
 
 ### Fixed — review follow-up on the v1.0.223–v1.0.235 batch
 
-**P0**
+#### P0
 
 - **`Fft2D` produced a wrong spectrum for every width that is not a power of
   two.** The column pass was limited to `x < width`, but after the row pass the
@@ -52,7 +67,7 @@ placeholder alive whenever more than one pane existed or Details/List was active
   delivery still applies. The export test installs the Qt dispatcher so the hops
   are real.
 
-**P1 — `DisplayAdjustController`**
+#### P1 — `DisplayAdjustController`
 
 - **Reset left the sliders, Auto-Stretch switch and LUT label showing the old
   values.** `resetToIdentity()` now pushes the identity back into the panel
@@ -64,7 +79,7 @@ placeholder alive whenever more than one pane existed or Details/List was active
 - **`setAdjustPanelVisible(true)` on an already visible panel hid it**, because
   the controller toggles. It now returns early when the requested state matches.
 
-**P2**
+#### P2
 
 - `attach()`/`detach()` released the previous panel/anchor without uninstalling
   the event filter or clearing the action's checked state.

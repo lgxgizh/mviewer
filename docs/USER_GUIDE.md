@@ -2,6 +2,8 @@
 
 English | [简体中文](USER_GUIDE.zh_CN.md)
 
+New to MViewer? Start with the [Newcomer Guide](NEWCOMER_GUIDE.md) for a walkthrough of the main features.
+
 A professional visual analysis platform for imaging algorithm engineers (Browse → Compare → Analyze → Report → Export → Workspace).  
 In the app: **Help → User Guide** (shown in the current UI language). Full key table: **F1**.
 

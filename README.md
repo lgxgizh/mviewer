@@ -233,6 +233,7 @@ PluginManager::instance().load("<path-to-one-plugin>");
 
 | Document | Description |
 | ---------- | ------------- |
+| [docs/NEWCOMER_GUIDE.md](docs/NEWCOMER_GUIDE.md) ([简体中文](docs/NEWCOMER_GUIDE.zh_CN.md)) | Newcomer-oriented product walkthrough |
 | [docs/vision.md](docs/vision.md) | Product vision and scope |
 | [docs/architecture.md](docs/architecture.md) | Target architecture overview |
 | [docs/roadmap.md](docs/roadmap.md) | Milestone plan |

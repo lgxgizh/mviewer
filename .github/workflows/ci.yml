@@ -492,8 +492,15 @@ jobs:
           # tests that build real widgets. session_package_tests is a QtCore-only
           # file/CRC test and is deliberately included. Widget suites need thread-affinity work
           # of their own before they can sit under a race gate.
+          # browse_rotate_thumbnail_tests matches the thumbnail regex but is a
+          # QWidget paint test: show()+processEvents hits drawCardShadow, which
+          # constructs a QPixmap and starts Qt's GUI thread pool. TSan then
+          # reports a new/delete race inside libQt6Gui with no MViewer shared
+          # state on the racing thread. Keep it off this leg with the other
+          # widget suites; do not add a QtGui suppress-all.
           ctest --output-on-failure -j 2 --timeout 900 \
-            -R "cache|thumbnail|yuv|scheduler|filesystem|fft|hdr|ciede|^session_package_tests$"
+            -R "cache|thumbnail|yuv|scheduler|filesystem|fft|hdr|ciede|^session_package_tests$" \
+            -E "^browse_rotate_thumbnail_tests$"
 
   # ---------------------------------------------------------------------------
   # windows-build-and-test — MSVC + Qt 6.8.0, build + warnings gate + CTest
