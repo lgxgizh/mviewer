@@ -566,21 +566,9 @@ void ImageViewer::setFullscreenRequested(bool requested)
     {
         setWindowState(windowState() | Qt::WindowFullScreen);
         showFullScreen();
-        if (m_fitMode && width() > 0 && height() > 0)
-        {
-            if (m_frame && m_frame->isValid())
-                fitToWidget();
-            else if (!m_provisionalImage.isNull())
-            {
-                m_view.screenW = width();
-                m_view.screenH = height();
-                const QSize source = m_provisionalSourceSize.isValid() ? m_provisionalSourceSize
-                                                                       : m_provisionalImage.size();
-                m_view.fit(source.width(), source.height(), FitPolicy::MaximizeClient);
-                advanceViewportRevision();
-                emitZoom();
-            }
-        }
+        // LOD rasters count as a display image. Zoom lock leaves m_fitMode false.
+        if (m_fitMode)
+            fitActiveImage();
     }
     else
     {
@@ -595,34 +583,21 @@ void ImageViewer::setFullscreenRequested(bool requested)
     if (property("mviewerClosing").toBool())
         return;
     auto guard = std::make_shared<QPointer<ImageViewer>>(this);
-    QTimer::singleShot(
-        0, this,
-        [guard, requested]()
-        {
-            ImageViewer *viewer = guard ? guard->data() : nullptr;
-            if (!viewer || !viewer->isVisible() || viewer->property("mviewerClosing").toBool())
-                return;
-            if (!viewer->m_fitMode)
-            {
-                viewer->update();
-                return;
-            }
-            if (viewer->m_frame && viewer->m_frame->isValid())
-                viewer->fitToWidget();
-            else if (!viewer->m_provisionalImage.isNull())
-            {
-                viewer->m_view.screenW = viewer->width();
-                viewer->m_view.screenH = viewer->height();
-                const QSize source = viewer->m_provisionalSourceSize.isValid()
-                                         ? viewer->m_provisionalSourceSize
-                                         : viewer->m_provisionalImage.size();
-                viewer->m_view.fit(source.width(), source.height(),
-                                   requested ? FitPolicy::MaximizeClient : FitPolicy::Comfortable);
-                viewer->advanceViewportRevision();
-                viewer->emitZoom();
-            }
-            viewer->update();
-        });
+    QTimer::singleShot(0, this,
+                       [guard]()
+                       {
+                           ImageViewer *viewer = guard ? guard->data() : nullptr;
+                           if (!viewer || !viewer->isVisible() ||
+                               viewer->property("mviewerClosing").toBool())
+                               return;
+                           if (!viewer->m_fitMode)
+                           {
+                               viewer->update();
+                               return;
+                           }
+                           viewer->fitActiveImage();
+                           viewer->update();
+                       });
 }
 
 void ImageViewer::dragEnterEvent(QDragEnterEvent *event)
