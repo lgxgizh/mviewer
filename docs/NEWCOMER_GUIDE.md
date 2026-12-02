@@ -4,7 +4,7 @@ English | [简体中文](NEWCOMER_GUIDE.zh_CN.md)
 
 This is a walkthrough for the first time you open MViewer: what the software is for, a five-minute path through the main window, then one section per major feature with what it does and how to open it. The complete shortcut tables live in the [User Guide](USER_GUIDE.md), or press **F1** in the app (**Help → Keyboard Shortcuts**). **Help → User Guide** shows a shorter in-app summary of everyday paths.
 
-This text matches the current release **v1.0.238**. For installers, use the latest version on [GitHub Releases](https://github.com/lgxgizh/mviewer/releases).
+This text matches the current release **v1.0.239**. For installers, use the latest version on [GitHub Releases](https://github.com/lgxgizh/mviewer/releases).
 
 ---
 
