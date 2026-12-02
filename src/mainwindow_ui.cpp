@@ -27,6 +27,10 @@ void MainWindow::updateEmptyState()
     m_emptyState->setVisible(show);
     if (m_emptyStateOpen)
         m_emptyStateOpen->setVisible(show);
+    if (m_emptyStateOpenFile)
+        m_emptyStateOpenFile->setVisible(show);
+    if (m_emptyStateRecent)
+        m_emptyStateRecent->setVisible(show);
     if (show)
         layoutEmptyState();
 }

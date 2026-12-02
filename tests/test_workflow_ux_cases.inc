@@ -442,6 +442,19 @@ void workflow1_browse(const QString &dirPath, const QStringList &paths)
           "empty-state guide offers a visible open-folder button");
     CHECK(emptyOpen && emptyState && emptyOpen->geometry().top() >= emptyState->geometry().top(),
           "open-folder button sits under the empty-state guide text");
+    auto *emptyOpenFile = w.findChild<QPushButton *>("emptyStateOpenFileButton");
+    CHECK(emptyOpenFile && emptyOpenFile->isVisible() && emptyOpenFile->isEnabled(),
+          "empty-state guide offers a visible open-file button");
+    CHECK(emptyOpenFile && emptyState &&
+              emptyOpenFile->geometry().top() >= emptyState->geometry().top(),
+          "open-file button sits under the empty-state guide text");
+    auto *emptyRecent = w.findChild<QPushButton *>("emptyStateRecentButton");
+    CHECK(emptyRecent != nullptr, "empty-state recent-folders button exists");
+    if (emptyRecent && emptyRecent->isVisible())
+    {
+        CHECK(emptyState && emptyRecent->geometry().top() >= emptyState->geometry().top(),
+              "recent-folders button sits under the empty-state guide text");
+    }
     if (auto *viewer = w.findChild<ImageViewer *>())
         CHECK(!viewer->loadingIndicatorVisible(), "idle viewer shows no loading bar");
     CHECK(metadataAction && !metadataAction->isEnabled() && !metadataAction->isChecked(),
@@ -857,6 +870,14 @@ void workflow1_browse(const QString &dirPath, const QStringList &paths)
           "first item in a newly loaded directory is selected exactly through the SSOT");
     CHECK(emptyState && !emptyState->isVisible(),
           "empty-state hint hides once a directory is open");
+    CHECK(emptyOpen && !emptyOpen->isVisible(),
+          "open-folder button hides once a directory is open");
+    CHECK(emptyOpenFile && !emptyOpenFile->isVisible(),
+          "open-file button hides once a directory is open");
+    if (emptyRecent)
+    {
+        CHECK(!emptyRecent->isVisible(), "recent-folders button hides once a directory is open");
+    }
     directoryTree->navigateTo(dirPath, true);
     pump(250);
     CHECK(dirBackAction && dirBackAction->isEnabled() && dirForwardAction &&

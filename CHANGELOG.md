@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- After a folder is opened, the first-run empty-state Open File and Recent
+  Folders buttons on the thumbnail panel are hidden with the existing Open
+  Folder button and hint (`updateEmptyState()`). They were left visible in the
+  middle of browse after #413.
+
 ## [1.0.238] - 2026-12-01
 
 ### Changed

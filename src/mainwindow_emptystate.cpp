@@ -109,6 +109,9 @@ void MainWindow::buildEmptyStateUi()
                     m_emptyStateRecent->mapToGlobal(QPoint(0, m_emptyStateRecent->height())));
             });
 
+    // Start hidden so a visible parent cannot flash them at (0, 0).
+    m_emptyStateOpenFile->hide();
+    m_emptyStateRecent->hide();
     updateEmptyState();
 
     // Empty-folder hint: a directory is open but nothing is displayable
