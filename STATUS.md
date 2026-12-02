@@ -1,6 +1,6 @@
 # STATUS — MViewer
 
-> Snapshot: 2026-12-01 · Version: **1.0.238** · Release tag: **v1.0.238**
+> Snapshot: 2026-12-01 · Version: **1.0.239** · Release tag: **v1.0.239**
 > Single source of truth for "what the product is right now". For plans, see
 > `docs/roadmap.md` (engineering) and `docs/ROADMAP_PUBLIC.md` (public).
 > Current state summary: Beta, Windows x64 installer + portable zip, English and
@@ -21,6 +21,13 @@
   Strict runner scripts remain available for manual use; `workflow_dispatch`
   runs contracts only, not Dr.Memory. ASan/UBSan/TSan, ordinary tests, and release
   signing/dependencies are unchanged.
+
+## 1.0.239 — hide leftover empty-state Open File button (2026-12-01)
+
+- After a folder is opened, the first-run empty-state Open File and Recent
+  Folders buttons on the thumbnail panel are hidden with the existing Open
+  Folder button and hint (PR #416). They were left visible in the middle of
+  browse after #413.
 
 ## 1.0.238 — browse fullscreen fit and UX review (2026-12-01)
 

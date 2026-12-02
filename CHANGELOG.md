@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.239] - 2026-12-01
+
 ### Fixed
 
 - After a folder is opened, the first-run empty-state Open File and Recent
