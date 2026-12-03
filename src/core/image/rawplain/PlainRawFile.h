@@ -134,6 +134,19 @@ enum class SampleRead : std::uint8_t
 std::string plainRawSampleText(const std::string &path, int x, int y,
                                SampleRead mode = SampleRead::Blocking);
 
+// One unpacked frame from the same four-slot LRU as plainRawSampleText.
+// valid is false when that frame is not available. CachedOrAsync does not read
+// the payload on the caller thread: a miss returns valid=false after starting
+// the same single-flight background fill.
+struct CachedPlainRaw
+{
+    bool valid = false;
+    Params params;
+    std::vector<std::uint16_t> samples;
+};
+
+CachedPlainRaw cachedPlainRawFrame(const std::string &path, SampleRead mode = SampleRead::Blocking);
+
 // True when no background sample fill is running.
 bool plainRawSampleFillIdle();
 

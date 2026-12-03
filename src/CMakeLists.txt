@@ -69,13 +69,17 @@ add_library(mviewer_core SHARED
     core/image/yuv/YuvToRgb_simd.cpp
     core/image/yuv/YuvSource.cpp
     core/image/yuv/YuvScaledRender.cpp
+    core/image/yuv/YuvPlaneRender.cpp
     core/image/yuv/YuvFile.cpp
     core/image/yuv/YuvSampleProbe.cpp
+    core/image/yuv/YuvSampleProbe_cache.cpp
     core/image/rawplain/PlainRawFormat.cpp
     core/image/rawplain/PlainRawFormatText.cpp
     core/image/rawplain/PlainRawInference.cpp
     core/image/rawplain/PlainRawUnpack.cpp
     core/image/rawplain/PlainRawRender.cpp
+    core/image/rawplain/PlainRawInspect.cpp
+    core/image/rawplain/PlainRawInspect_stats.cpp
     core/image/rawplain/PlainRawPreview.cpp
     core/image/rawplain/PlainRawWhiteBalance.cpp
     core/image/rawplain/PlainRawSample.cpp

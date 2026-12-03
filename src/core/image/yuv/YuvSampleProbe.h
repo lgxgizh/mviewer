@@ -4,13 +4,27 @@
 #include "core/image/yuv/YuvUnpack.h"
 
 #include <cstdint>
-#include <mutex>
+#include <functional>
+#include <memory>
 #include <string>
+#include <vector>
 
-// Raw Y/U/V code-value probe for the pixel inspector. One cached unpacked frame.
+// Raw Y/U/V code-value probe. Four unpacked frames, most recently used first,
+// keyed by path + frameIndex + suffix + revision + file size.
 
 namespace mviewer::core::yuv
 {
+
+// Same contract as mviewer::core::rawplain::SampleRead. Defined here so this
+// header does not include the plain-RAW file API.
+// Blocking reads the payload on a cache miss. CachedOrAsync returns an empty
+// result on a miss and fills one frame on the Analysis pool. A key has at most
+// one in-flight fill.
+enum class SampleRead : std::uint8_t
+{
+    Blocking = 0,
+    CachedOrAsync = 1
+};
 
 struct YuvSample
 {
@@ -36,41 +50,111 @@ std::string formatYuvSample(const YuvSample &s);
 // value / (2^bitDepth - 1). Returns 0 when bitDepth is outside 1..16.
 double normalizedSample(uint16_t value, int bitDepth);
 
-// Thread-safe. Keeps one unpacked frame keyed by path, frame, cache suffix,
-// parameter-store revision, and file size.
+// Native-bitDepth Y / Cb / Cr over a rectangle. stdDev is population (N), 0 when
+// the channel has no samples. Limited-range shares use 8-bit luma 16..235 and
+// chroma 16..240, shifted left by (bitDepth - 8) when bitDepth >= 8. Shallower
+// depths scale those codes by ((1 << bitDepth) - 1) / 255. A sample is outside
+// when it is strictly below the low code or strictly above the high code.
+// lumaLimitedOutOfRange is the fraction of luma samples in the ROI.
+// chromaLimitedOutOfRange pools Cb and Cr. Each chroma sample is counted once
+// when its subsampled block intersects the ROI (not once per luma pixel).
+// S400 leaves the chroma fields at 0. w <= 0 or h <= 0 selects the full frame.
+struct YuvRoiStats
+{
+    bool valid = false;
+    int bitDepth = 8;
+    double yMean = 0;
+    double yStdDev = 0;
+    uint16_t yMin = 0;
+    uint16_t yMax = 0;
+    double cbMean = 0;
+    double cbStdDev = 0;
+    uint16_t cbMin = 0;
+    uint16_t cbMax = 0;
+    double crMean = 0;
+    double crStdDev = 0;
+    uint16_t crMin = 0;
+    uint16_t crMax = 0;
+    double lumaLimitedOutOfRange = 0;
+    double chromaLimitedOutOfRange = 0;
+};
+
+// y, and cb/cr when hasChroma, are width * height row-major. Cb/Cr repeat the
+// nearest chroma sample that covers each luma pixel (same mapping as
+// sampleYuvPlanes). When hasChroma is false, cb and cr are empty.
+struct YuvSamplePatch
+{
+    bool valid = false;
+    int x0 = 0;
+    int y0 = 0;
+    int width = 0;
+    int height = 0;
+    int bitDepth = 8;
+    Subsampling subsampling = Subsampling::S420;
+    bool hasChroma = true;
+    std::vector<uint16_t> y;
+    std::vector<uint16_t> cb;
+    std::vector<uint16_t> cr;
+};
+
+YuvSamplePatch readCachedYuvRect(const YuvPlanes &planes, const Format &f, int x0, int y0, int w,
+                                 int h);
+YuvRoiStats computeYuvRoiStats(const YuvPlanes &planes, const Format &f, int x0, int y0, int w,
+                               int h);
+
+// Cache-backed. CachedOrAsync does not open or read the payload on the caller
+// thread: a miss returns valid=false after scheduling one Analysis fill.
+YuvSamplePatch readCachedYuvRect(const std::string &path, int64_t frameIndex, int x0, int y0, int w,
+                                 int h, SampleRead mode = SampleRead::Blocking);
+YuvRoiStats computeYuvRoiStats(const std::string &path, int64_t frameIndex, int x0, int y0, int w,
+                               int h, SampleRead mode = SampleRead::Blocking);
+
+// Thread-safe. The 4-slot LRU covers several sources on screen.
 class YuvSampleProbe
 {
   public:
     static YuvSampleProbe &instance();
 
-    YuvSample sample(const std::string &path, int64_t frameIndex, int x, int y);
+    // Default mode is Blocking, which is what existing callers use.
+    YuvSample sample(const std::string &path, int64_t frameIndex, int x, int y,
+                     SampleRead mode = SampleRead::Blocking);
     void clear();
     uint64_t readCount() const;
+
+    // Copied and invoked after a background fill inserts a frame. Not called
+    // while the probe mutex is held. Delivered with mvcore::postToMainThread
+    // (inline on the worker when no dispatcher is installed). Empty clears it.
+    // clear() and destruction drop a late call via an alive flag.
+    void setOnFillDone(std::function<void()> hook);
+
+    // Invoked on the thread that opens the payload, before the read. Empty
+    // clears it. Test seam; not used by the UI.
+    void setOpenHook(std::function<void()> hook);
+
+    // Blocks until the Analysis pool drains (CachedOrAsync fills run there).
+    // False on timeout.
+    bool waitForFills(int timeoutMs);
 
     YuvSampleProbe(const YuvSampleProbe &) = delete;
     YuvSampleProbe &operator=(const YuvSampleProbe &) = delete;
 
+    // Opaque cache. Defined in YuvSampleProbe_cache.cpp. Incomplete here so
+    // this header stays free of the LRU and scheduler types.
+    struct ProbeState;
+
   private:
-    YuvSampleProbe() = default;
+    YuvSampleProbe();
+    ~YuvSampleProbe();
 
-    struct Cache
-    {
-        bool present = false;
-        std::string path;
-        int64_t frameIndex = 0;
-        std::string suffix;
-        uint64_t revision = 0;
-        int64_t fileSize = 0;
-        Format format;
-        YuvPlanes planes;
-    };
+    bool copyPlanes(const std::string &path, int64_t frameIndex, SampleRead mode, Format &format,
+                    YuvPlanes &planes);
 
-    bool cacheHit(const std::string &path, int64_t frameIndex, const std::string &suffix,
-                  uint64_t revision, int64_t fileSize) const;
+    friend YuvSamplePatch readCachedYuvRect(const std::string &path, int64_t frameIndex, int x0,
+                                            int y0, int w, int h, SampleRead mode);
+    friend YuvRoiStats computeYuvRoiStats(const std::string &path, int64_t frameIndex, int x0,
+                                          int y0, int w, int h, SampleRead mode);
 
-    mutable std::mutex m_mutex;
-    Cache m_cache;
-    uint64_t m_reads = 0;
+    std::shared_ptr<ProbeState> m_state;
 };
 
 } // namespace mviewer::core::yuv
