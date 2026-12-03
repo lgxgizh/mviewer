@@ -80,8 +80,12 @@ ImageViewer::Private::~Private()
 
 void ImageViewer::shutdownRawInspect()
 {
+    // The bar is a child. ~QWidget destroys it after `d`, and its slots use `d`.
     if (d->rawInspectBar)
+    {
+        d->rawInspectBar->disconnect(this);
         d->rawInspectBar->hide();
+    }
     if (!d->rawInspect)
         return;
     ++d->rawInspect->generation;

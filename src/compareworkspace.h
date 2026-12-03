@@ -228,6 +228,8 @@ class CompareWorkspace : public QWidget
     void buildViewControls(QHBoxLayout *viewLayout);
     void buildToolbarActions(QHBoxLayout *toolLayout);
     void addInspectPlaneControl(QHBoxLayout *toolLayout);
+    void shutdownInspect();
+    void drainDecodePoolAfterCancel();
     void refreshInspectPlaneUi();
     bool handleInspectCompareKey(QKeyEvent *event);
     void retryInspectAfterFill();

@@ -251,6 +251,7 @@ void CompareWorkspace::releaseSessionMemory()
 
 CompareWorkspace::~CompareWorkspace()
 {
+    shutdownInspect();
     clearDiffCache();
     // Settle timers and blink must not touch widgets while cancel waits.
     ++m_interactionGen;
@@ -316,6 +317,7 @@ CompareWorkspace::~CompareWorkspace()
     // -fsanitize-trap=all (Nightly UBSan Illegal across compare_* suites).
     // Pane rasters still free with the QObject tree either way.
     mviewer::core::releaseFreeHeapToOs();
+    drainDecodePoolAfterCancel();
 }
 
 void CompareWorkspace::setDisplayColorContext(const mviewer::core::DisplayColorContext &target)
@@ -748,7 +750,8 @@ void CompareWorkspace::onFocusRequested(int cellIndex)
         d->focusBtn->setChecked(locking);
     }
     if (d->focusLabel)
-        d->focusLabel->setText(locking ? tr("Reference: %1").arg(newFocus + 1) : tr("Reference: —"));
+        d->focusLabel->setText(locking ? tr("Reference: %1").arg(newFocus + 1)
+                                       : tr("Reference: —"));
 
     // Resolve the actual compared pane before updating the global SelectionModel.
     // The navigation pool may contain images not present in a non-contiguous pair.

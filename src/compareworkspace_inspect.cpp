@@ -100,19 +100,39 @@ struct CompareInspectChrome
     std::uint64_t rawHook = 0;
     std::uint64_t yuvHook = 0;
     bool hooksArmed = false;
+    // Set before member teardown. `d` is destroyed before ~QWidget deletes the
+    // child combo, so the slot must not run after this.
+    bool closing = false;
+
+    void disarm();
 
     ~CompareInspectChrome()
     {
-        if (alive)
-            alive->store(false, std::memory_order_release);
-        if (rawHook != 0)
-            mviewer::core::rawplain::removeOnPlainRawSampleFillDone(rawHook);
-        if (yuvHook != 0)
-            mviewer::core::yuv::YuvSampleProbe::instance().removeOnFillDone(yuvHook);
-        for (auto &task : tasks)
-            TaskScheduler::cancel(task);
+        disarm();
     }
 };
+
+void CompareInspectChrome::disarm()
+{
+    closing = true;
+    if (alive)
+        alive->store(false, std::memory_order_release);
+    if (rawHook != 0)
+    {
+        mviewer::core::rawplain::removeOnPlainRawSampleFillDone(rawHook);
+        rawHook = 0;
+    }
+    if (yuvHook != 0)
+    {
+        mviewer::core::yuv::YuvSampleProbe::instance().removeOnFillDone(yuvHook);
+        yuvHook = 0;
+    }
+    hooksArmed = false;
+    for (auto &task : tasks)
+        TaskScheduler::cancel(task);
+    tasks.clear();
+    ++generation;
+}
 
 namespace
 {
@@ -165,6 +185,23 @@ int inspectKindMask(const std::vector<std::string> &paths)
     return mask;
 }
 
+bool inspectWorkOutstanding(const CompareInspectChrome &chrome, const QList<RawImageView *> &views)
+{
+    if (!chrome.tasks.empty())
+        return true;
+    for (RawImageView *view : views)
+    {
+        if (view && view->hasInspectRaster())
+            return true;
+    }
+    return false;
+}
+
+bool inspectAlive(const CompareInspectChrome &chrome)
+{
+    return chrome.alive && chrome.alive->load(std::memory_order_acquire);
+}
+
 } // namespace
 
 CompareWorkspace::Private::Private() = default;
@@ -172,13 +209,14 @@ CompareWorkspace::Private::~Private() = default;
 
 void CompareWorkspace::armInspectFillHooks()
 {
-    if (!d->inspect || d->inspect->hooksArmed)
+    if (!d->inspect || d->inspect->closing || d->inspect->hooksArmed)
         return;
     CompareInspectChrome &chrome = *d->inspect;
-    chrome.hooksArmed = true;
     if (!chrome.alive)
         chrome.alive = std::make_shared<std::atomic<bool>>(true);
-    chrome.alive->store(true, std::memory_order_release);
+    if (!chrome.alive->load(std::memory_order_acquire))
+        return;
+    chrome.hooksArmed = true;
     QPointer<CompareWorkspace> guard(this);
     const std::shared_ptr<std::atomic<bool>> alive = chrome.alive;
     const auto retry = [guard, alive]()
@@ -209,7 +247,9 @@ void CompareWorkspace::addInspectPlaneControl(QHBoxLayout *toolLayout)
     connect(combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             [this](int)
             {
-                if (!d->inspect || d->inspect->syncing || !d->inspect->combo)
+                if (!d->inspect || d->inspect->closing || d->inspect->syncing || !d->inspect->combo)
+                    return;
+                if (!inspectAlive(*d->inspect))
                     return;
                 const int packed = d->inspect->combo->currentData().toInt();
                 const int kind = packed / 16;
@@ -226,9 +266,33 @@ void CompareWorkspace::addInspectPlaneControl(QHBoxLayout *toolLayout)
         toolLayout->addWidget(combo);
 }
 
-void CompareWorkspace::setInspectPlane(int kind, int mode)
+void CompareWorkspace::shutdownInspect()
 {
     if (!d->inspect)
+        return;
+    CompareInspectChrome &chrome = *d->inspect;
+    // The combo outlives `d` (~QWidget deletes children after members). Block
+    // its slot before that, or currentIndexChanged submits work after cancel.
+    if (chrome.combo)
+        chrome.combo->blockSignals(true);
+    chrome.disarm();
+    if (chrome.combo)
+    {
+        chrome.combo->disconnect(this);
+        chrome.combo = nullptr;
+    }
+}
+
+void CompareWorkspace::drainDecodePoolAfterCancel()
+{
+    // Soft cancel does not stop a decode already inside DiskCache::put. Join
+    // the decode pool before per-thread SQLite connections are torn down.
+    TaskScheduler::instance().drain(TaskScheduler::DecodePool, std::chrono::seconds(30));
+}
+
+void CompareWorkspace::setInspectPlane(int kind, int mode)
+{
+    if (!d->inspect || d->inspect->closing)
         return;
     if (kind == static_cast<int>(mviewer::PixelGridInspectKind::PlainRaw))
         d->inspect->raw.mode = static_cast<RawViewMode>(mode);
@@ -255,14 +319,17 @@ int CompareWorkspace::inspectPlaneMode(int kind) const
 
 void CompareWorkspace::refreshInspectPlaneUi()
 {
-    if (!d->inspect || !d->inspect->combo)
+    if (!d->inspect || !d->inspect->combo || d->inspect->closing)
         return;
     const int mask = inspectKindMask(m_comparePaths);
     if (mask == 0)
     {
         d->inspect->kindMask = 0;
         d->inspect->combo->hide();
-        scheduleInspectPaneRenders();
+        // JPEG/PNG has no inspect plane. Skip the render walk unless a previous
+        // RAW/YUV raster or task still needs to be dropped.
+        if (inspectWorkOutstanding(*d->inspect, m_cellViews))
+            scheduleInspectPaneRenders();
         return;
     }
     if (mask != d->inspect->kindMask)
@@ -275,7 +342,7 @@ void CompareWorkspace::refreshInspectPlaneUi()
 
 void CompareWorkspace::applyInspectPixelValues()
 {
-    if (!d->inspect)
+    if (!d->inspect || d->inspect->closing)
         return;
     const int count = static_cast<int>(m_cellViews.size());
     for (int i = 0; i < count; ++i)
@@ -295,7 +362,7 @@ void CompareWorkspace::applyInspectPixelValues()
 
 bool CompareWorkspace::handleInspectCompareKey(QKeyEvent *event)
 {
-    if (!event || !d->inspect)
+    if (!event || !d->inspect || d->inspect->closing)
         return false;
     bool anyRaw = false;
     bool anyYuv = false;
@@ -351,7 +418,7 @@ bool CompareWorkspace::handleInspectCompareKey(QKeyEvent *event)
 
 void CompareWorkspace::retryInspectAfterFill()
 {
-    if (!d->inspect || !d->inspect->alive || !d->inspect->alive->load(std::memory_order_acquire))
+    if (!d->inspect || d->inspect->closing || !inspectAlive(*d->inspect))
         return;
     const bool rawPlane = d->inspect->raw.mode != RawViewMode::DemosaicRgb;
     const bool yuvPlane = d->inspect->yuv.mode != YuvViewMode::Rgb;
@@ -378,6 +445,8 @@ void CompareWorkspace::retryInspectAfterFill()
 
 void CompareWorkspace::scheduleInspectPaneRenders()
 {
+    if (!d->inspect || d->inspect->closing)
+        return;
     fillInspectPanes(true);
 }
 
@@ -386,6 +455,12 @@ void CompareWorkspace::fillInspectPanes(bool resetRaster)
     if (!d->inspect)
         return;
     auto *chrome = d->inspect.get();
+    if (chrome->closing)
+        return;
+    if (!chrome->alive)
+        chrome->alive = std::make_shared<std::atomic<bool>>(true);
+    if (!chrome->alive->load(std::memory_order_acquire))
+        return;
     ++chrome->generation;
     for (auto &task : chrome->tasks)
         TaskScheduler::cancel(task);
@@ -472,7 +547,8 @@ void CompareWorkspace::applyInspectPaneRaster(int index, std::uint64_t generatio
                                               const QString &path, const QImage &image, int sourceW,
                                               int sourceH)
 {
-    if (!d->inspect || d->inspect->generation != generation)
+    if (!d->inspect || d->inspect->closing || !inspectAlive(*d->inspect) ||
+        d->inspect->generation != generation)
         return;
     if (index < 0 || index >= m_cellViews.size() || image.isNull())
         return;
