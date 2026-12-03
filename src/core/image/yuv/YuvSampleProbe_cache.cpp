@@ -159,6 +159,7 @@ void noteOpen(const std::shared_ptr<YuvSampleProbe::ProbeState> &state)
     }
     catch (...)
     {
+        // @FIXME: the open hook must not propagate.
     }
 }
 
@@ -217,6 +218,7 @@ void postFillHook(const std::shared_ptr<YuvSampleProbe::ProbeState> &state)
             }
             catch (...)
             {
+                // @FIXME: the fill-done hook must not propagate out of the dispatcher.
             }
         });
 }
@@ -243,7 +245,7 @@ void runFill(const std::shared_ptr<YuvSampleProbe::ProbeState> &state, const std
         entry.suffix = suffix;
         entry.revision = revision;
         entry.fileSize = fileSize;
-        entry.format = std::move(format);
+        entry.format = format;
         entry.planes = std::move(planes);
         bool stored = false;
         {
@@ -261,6 +263,7 @@ void runFill(const std::shared_ptr<YuvSampleProbe::ProbeState> &state, const std
     }
     catch (...)
     {
+        // @FIXME: a failed fill skips the store and must not escape the worker.
     }
 }
 
@@ -327,7 +330,7 @@ bool blockingLoad(const std::shared_ptr<YuvSampleProbe::ProbeState> &state, cons
     entry.suffix = suffix;
     entry.revision = revision;
     entry.fileSize = fileSize;
-    entry.format = std::move(loaded);
+    entry.format = loaded;
     entry.planes = std::move(unpacked);
     std::lock_guard<std::mutex> lock(state->mutex);
     if (state->alive.load() && state->epoch == epoch)
