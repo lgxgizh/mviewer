@@ -193,6 +193,11 @@ void CompareWorkspace::applyFramesToExistingPanes()
             view->setPaneTag(QString(QChar('A' + i)));
             if (img)
                 view->setFilenameOverlay(name, m_filenameOverlay);
+            if (img && !img->metadata().filePath.empty())
+                view->setPixelGridSource(QString::fromStdString(img->metadata().filePath),
+                                         img->frameIndex());
+            else
+                view->clearPixelGridSource();
         }
     }
 

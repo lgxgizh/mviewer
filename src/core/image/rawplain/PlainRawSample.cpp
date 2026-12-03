@@ -1,15 +1,21 @@
 #include "core/image/rawplain/PlainRawFile.h"
 
+#include "core/MainThreadDispatcher.h"
 #include "core/filesystem/Utf8Path.h"
 #include "core/image/rawplain/PlainRawRender.h"
 
+#include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <future>
+#include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -51,6 +57,108 @@ std::future<void> &sampleFillSlot()
 {
     static std::future<void> fill;
     return fill;
+}
+
+struct SampleListener
+{
+    std::uint64_t id = 0;
+    std::function<void()> hook;
+};
+
+// Process-lifetime notify state. alive stays true; epoch is captured at launch
+// so a later invalidation can drop a worker that has not inserted yet.
+struct SampleNotify
+{
+    std::mutex mutex;
+    std::function<void()> onFillDone;
+    std::vector<SampleListener> listeners;
+    std::uint64_t nextListener = 1;
+    std::function<void()> openHook;
+    std::atomic<bool> alive{true};
+    std::atomic<std::uint64_t> epoch{1};
+};
+
+std::shared_ptr<SampleNotify> notifyState()
+{
+    static auto state = std::make_shared<SampleNotify>();
+    return state;
+}
+
+void notePlainRawOpen()
+{
+    const std::shared_ptr<SampleNotify> state = notifyState();
+    std::function<void()> hook;
+    {
+        std::lock_guard<std::mutex> lock(state->mutex);
+        hook = state->openHook;
+    }
+    if (!hook)
+    {
+        return;
+    }
+    try
+    {
+        hook();
+    }
+    catch (...)
+    {
+        // @FIXME: the open hook must not escape the payload read.
+    }
+}
+
+void invokePlainRawFillHook(const std::function<void()> &hook)
+{
+    if (!hook)
+    {
+        return;
+    }
+    try
+    {
+        hook();
+    }
+    catch (...)
+    {
+        // @FIXME: a fill-done hook must not escape the dispatcher.
+    }
+}
+
+void postPlainRawFillHook(const std::shared_ptr<SampleNotify> &state, std::uint64_t epoch)
+{
+    std::function<void()> primary;
+    std::vector<std::function<void()>> extra;
+    {
+        std::lock_guard<std::mutex> lock(state->mutex);
+        if (!state->alive.load() || state->epoch.load() != epoch)
+        {
+            return;
+        }
+        primary = state->onFillDone;
+        extra.reserve(state->listeners.size());
+        for (const SampleListener &listener : state->listeners)
+        {
+            if (listener.hook)
+            {
+                extra.push_back(listener.hook);
+            }
+        }
+    }
+    if (!primary && extra.empty())
+    {
+        return;
+    }
+    mvcore::postToMainThread(
+        [state, epoch, primary, extra]()
+        {
+            if (!state->alive.load() || state->epoch.load() != epoch)
+            {
+                return;
+            }
+            invokePlainRawFillHook(primary);
+            for (const std::function<void()> &hook : extra)
+            {
+                invokePlainRawFillHook(hook);
+            }
+        });
 }
 
 char sampleChannel(const Params &p, int x, int y)
@@ -219,7 +327,7 @@ bool sampleFillRunning()
     return fill.wait_for(std::chrono::seconds(0)) != std::future_status::ready;
 }
 
-bool fillSampleCache(const std::string &path)
+bool fillSampleCache(const std::string &path, std::uint64_t epoch)
 {
     try
     {
@@ -231,8 +339,18 @@ bool fillSampleCache(const std::string &path)
         // Identity uses the params from resolve. The read may raise bit depth;
         // the stored samples still answer later lookups of that same identity.
         const std::string id = cacheIdentity(path, info.resolved.params, info.fileSize);
+        const std::shared_ptr<SampleNotify> state = notifyState();
+        if (!state->alive.load() || state->epoch.load() != epoch)
+        {
+            return false;
+        }
+        notePlainRawOpen();
         std::vector<std::uint16_t> samples;
         if (!readPlainRawSamples(path, info, samples, nullptr))
+        {
+            return false;
+        }
+        if (!state->alive.load() || state->epoch.load() != epoch)
         {
             return false;
         }
@@ -252,12 +370,29 @@ void startSampleFill(const std::string &path)
     {
         return;
     }
-    sampleFillSlot() = std::async(std::launch::async, [path]() { (void)fillSampleCache(path); });
+    const std::shared_ptr<SampleNotify> state = notifyState();
+    const std::uint64_t epoch = state->epoch.load();
+    sampleFillSlot() = std::async(std::launch::async,
+                                  [path, state, epoch]()
+                                  {
+                                      try
+                                      {
+                                          if (fillSampleCache(path, epoch))
+                                          {
+                                              postPlainRawFillHook(state, epoch);
+                                          }
+                                      }
+                                      catch (...)
+                                      {
+                                          // @FIXME: a failed fill must not escape the worker.
+                                      }
+                                  });
 }
 
 std::string readAndStoreSample(const std::string &path, PlainRawFileInfo info,
                                const std::string &id, int x, int y, DumpKind kind)
 {
+    notePlainRawOpen();
     std::vector<std::uint16_t> samples;
     if (!readPlainRawSamples(path, info, samples, nullptr))
     {
@@ -338,6 +473,7 @@ CachedPlainRaw cachedPlainRawFrame(const std::string &path, SampleRead mode)
             startSampleFill(path);
             return out;
         }
+        notePlainRawOpen();
         std::vector<std::uint16_t> samples;
         if (!readPlainRawSamples(path, info, samples, nullptr))
         {
@@ -365,6 +501,109 @@ bool plainRawSampleFillIdle()
     catch (...)
     {
         return true;
+    }
+}
+
+bool waitForPlainRawSampleFills(int timeoutMs)
+{
+    try
+    {
+        if (timeoutMs < 0)
+        {
+            timeoutMs = 0;
+        }
+        const auto deadline =
+            std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+        while (!plainRawSampleFillIdle())
+        {
+            if (std::chrono::steady_clock::now() >= deadline)
+            {
+                return plainRawSampleFillIdle();
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return true;
+    }
+    catch (...)
+    {
+        return false;
+    }
+}
+
+void setOnPlainRawSampleFillDone(std::function<void()> hook)
+{
+    try
+    {
+        const std::shared_ptr<SampleNotify> state = notifyState();
+        std::lock_guard<std::mutex> lock(state->mutex);
+        state->onFillDone = std::move(hook);
+    }
+    catch (...)
+    {
+        // @FIXME: installing the hook must not throw into the caller.
+    }
+}
+
+std::uint64_t addOnPlainRawSampleFillDone(std::function<void()> hook)
+{
+    try
+    {
+        if (!hook)
+        {
+            return 0;
+        }
+        const std::shared_ptr<SampleNotify> state = notifyState();
+        std::lock_guard<std::mutex> lock(state->mutex);
+        const std::uint64_t id = state->nextListener++;
+        if (id == 0)
+        {
+            return 0;
+        }
+        SampleListener listener;
+        listener.id = id;
+        listener.hook = std::move(hook);
+        state->listeners.push_back(std::move(listener));
+        return id;
+    }
+    catch (...)
+    {
+        return 0;
+    }
+}
+
+void removeOnPlainRawSampleFillDone(std::uint64_t id)
+{
+    try
+    {
+        if (id == 0)
+        {
+            return;
+        }
+        const std::shared_ptr<SampleNotify> state = notifyState();
+        std::lock_guard<std::mutex> lock(state->mutex);
+        std::vector<SampleListener> &listeners = state->listeners;
+        listeners.erase(std::remove_if(listeners.begin(), listeners.end(),
+                                       [id](const SampleListener &listener)
+                                       { return listener.id == id; }),
+                        listeners.end());
+    }
+    catch (...)
+    {
+        // @FIXME: dropping a listener must not throw into the caller.
+    }
+}
+
+void setPlainRawSampleOpenHook(std::function<void()> hook)
+{
+    try
+    {
+        const std::shared_ptr<SampleNotify> state = notifyState();
+        std::lock_guard<std::mutex> lock(state->mutex);
+        state->openHook = std::move(hook);
+    }
+    catch (...)
+    {
+        // @FIXME: installing the open hook must not throw into the caller.
     }
 }
 

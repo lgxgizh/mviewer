@@ -236,9 +236,10 @@ QString MainWindow::yuvSampleText(const QString &path, int frameIndex, int x, in
             utf8, x, y, mviewer::core::rawplain::SampleRead::CachedOrAsync));
     if (!mviewer::core::yuv::isYuvPath(utf8))
         return {};
-    // One unpacked frame is cached, so moving the cursor does not re-read the file.
+    // CachedOrAsync: a miss schedules a fill and does not read the payload here.
     const mviewer::core::yuv::YuvSample sample =
-        mviewer::core::yuv::YuvSampleProbe::instance().sample(utf8, frameIndex, x, y);
+        mviewer::core::yuv::YuvSampleProbe::instance().sample(
+            utf8, frameIndex, x, y, mviewer::core::yuv::SampleRead::CachedOrAsync);
     return QString::fromStdString(mviewer::core::yuv::formatYuvSample(sample));
 }
 

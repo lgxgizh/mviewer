@@ -5,6 +5,7 @@
 #include "domain/Image.h"
 
 #include <cstdint>
+#include <functional>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -149,5 +150,25 @@ CachedPlainRaw cachedPlainRawFrame(const std::string &path, SampleRead mode = Sa
 
 // True when no background sample fill is running.
 bool plainRawSampleFillIdle();
+
+// Blocks until the single background fill finishes. False on timeout.
+// The worker does not take the fill lock, so a hook may run during the wait.
+bool waitForPlainRawSampleFills(int timeoutMs);
+
+// Replaces the primary fill-done slot. Does not remove listeners added with
+// addOnPlainRawSampleFillDone. Empty clears the primary slot.
+// Fired after a CachedOrAsync fill inserts a frame, via postToMainThread, not
+// while the sample mutex is held. A late worker is dropped when the epoch or
+// alive flag no longer matches the launch. Blocking reads do not fire it.
+void setOnPlainRawSampleFillDone(std::function<void()> hook);
+
+// Stacks a listener so the viewer and tests do not replace each other.
+// Returns 0 when hook is empty. remove is a no-op for 0 and unknown ids.
+std::uint64_t addOnPlainRawSampleFillDone(std::function<void()> hook);
+void removeOnPlainRawSampleFillDone(std::uint64_t id);
+
+// Invoked on the thread that reads the payload, before that read. Empty clears
+// it. Test seam; the UI does not set it. CachedOrAsync runs it on the worker.
+void setPlainRawSampleOpenHook(std::function<void()> hook);
 
 } // namespace mviewer::core::rawplain

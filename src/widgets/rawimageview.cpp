@@ -1,10 +1,10 @@
 #include "widgets/rawimageview.h"
 #include "widgets/imageblit.h"
 #include "widgets/infooverlay.h"
-#include "widgets/pixelgrid.h"
 #include "widgets/roioverlay.h"
 
 #include "core/analysis/ImageOverlay.h"
+#include "core/analysis/PixelGrid.h"
 #include "core/image/QtConvert.h"
 #include "core/render/ZoomPercent.h"
 #include "widgets/WheelZoom.h"
@@ -379,12 +379,7 @@ void RawImageView::drawLiveOverlays(QPainter &p, double cx, double cy, int dw, i
         m_softLoading && m_transientImage.isNull());
     if (m_pixelGridEnabled && gridMatches && mviewer::pixelGridVisible(presented) &&
         sourceSize.width() > 0 && sourceSize.height() > 0)
-    {
-        mviewer::ui::drawPixelGrid(
-            p,
-            QRectF(cx - dw / 2.0, cy - dh / 2.0, static_cast<double>(dw), static_cast<double>(dh)),
-            0, 0, sourceSize.width(), sourceSize.height(), QRectF(rect()));
-    }
+        drawPixelValueGrid(p, cx, cy, dw, dh, sourceSize);
 
     if (!m_transientImage.isNull())
         drawTransientROI(

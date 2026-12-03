@@ -24,6 +24,7 @@
 #include <QStringList>
 #include <algorithm>
 #include <atomic>
+#include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -194,6 +195,9 @@ class ImageViewer : public QOpenGLWidget
     void zoomTo(double targetScale);
     void setPixelGridEnabled(bool on);
     bool isPixelGridEnabled() const;
+    // High-zoom DN / YUV digits. Default on. No shortcut in this phase.
+    void setShowPixelValues(bool on);
+    bool isShowPixelValues() const;
     // Line profile (drag a line on the image) and video scopes (luma waveform /
     // RGB parade / vectorscope) drawn in a corner panel.
     void setProfileMode(bool on);
@@ -484,6 +488,8 @@ class ImageViewer : public QOpenGLWidget
     void publishImageSelection(const QRect &imageRect);
     QRect selectionWidgetRect() const;
     void drawPixelGridOverlay(QPainter &painter);
+    void ensurePixelGridSampleHooks();
+    void removePixelGridSampleHooks();
     void drawOverlayBadge(QPainter &painter);
     void drawRawSourceBadge(QPainter &painter);
     void drawProvisional(QPainter &painter) const;
@@ -616,6 +622,10 @@ class ImageViewer : public QOpenGLWidget
     QSize m_provisionalSourceSize;
     bool m_lockZoom = false;
     bool m_pixelGridEnabled = false;
+    bool m_showPixelValues = true;
+    std::uint64_t m_plainRawFillHook = 0;
+    std::uint64_t m_yuvFillHook = 0;
+    std::shared_ptr<std::atomic<bool>> m_pixelGridAlive;
     QImage m_transitionImage;
     QSize m_transitionSourceSize;
     QRect m_transitionSourceRect;

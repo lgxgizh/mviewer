@@ -123,9 +123,13 @@ class YuvSampleProbe
 
     // Copied and invoked after a background fill inserts a frame. Not called
     // while the probe mutex is held. Delivered with mvcore::postToMainThread
-    // (inline on the worker when no dispatcher is installed). Empty clears it.
-    // clear() and destruction drop a late call via an alive flag.
+    // (inline on the worker when no dispatcher is installed). Empty clears the
+    // primary slot only. clear() and destruction drop a late call via an alive
+    // flag. addOnFillDone stacks another listener so a viewer and a test do
+    // not replace each other. removeOnFillDone is a no-op for 0.
     void setOnFillDone(std::function<void()> hook);
+    std::uint64_t addOnFillDone(std::function<void()> hook);
+    void removeOnFillDone(std::uint64_t id);
 
     // Invoked on the thread that opens the payload, before the read. Empty
     // clears it. Test seam; not used by the UI.

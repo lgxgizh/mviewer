@@ -593,6 +593,7 @@ RawSamplePatch samplePlainRawRect(const Params &p, const std::vector<std::uint16
         patch.height = ch;
         patch.bitDepth = p.bitDepth;
         patch.blackLevel = p.blackLevel;
+        patch.whiteLevel = effectiveWhiteLevel(p);
         patch.cfa = p.cfa;
         patch.values.resize(static_cast<std::size_t>(cw) * static_cast<std::size_t>(ch));
         for (int y = 0; y < ch; ++y)
@@ -623,7 +624,13 @@ RawSamplePatch samplePlainRawRect(const std::string &path, int x0, int y0, int w
         {
             return {};
         }
-        return samplePlainRawRect(frame.params, frame.samples, x0, y0, width, height);
+        RawSamplePatch patch =
+            samplePlainRawRect(frame.params, frame.samples, x0, y0, width, height);
+        if (patch.valid)
+        {
+            patch.whiteLevel = effectiveWhiteLevel(frame.params);
+        }
+        return patch;
     }
     catch (...)
     {

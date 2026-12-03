@@ -930,6 +930,12 @@ target_compile_features(test_plainraw_inspect PRIVATE cxx_std_20)
 target_include_directories(test_plainraw_inspect PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 add_test(NAME plainraw_inspect_tests COMMAND test_plainraw_inspect)
 
+add_executable(test_pixelgrid_values ${CMAKE_SOURCE_DIR}/tests/core/test_pixelgrid_values.cpp)
+target_link_libraries(test_pixelgrid_values PRIVATE mviewer_core)
+target_compile_features(test_pixelgrid_values PRIVATE cxx_std_20)
+target_include_directories(test_pixelgrid_values PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME pixelgrid_values_tests COMMAND test_pixelgrid_values)
+
 add_executable(test_plainraw_file ${CMAKE_SOURCE_DIR}/tests/core/test_plainraw_file.cpp)
 target_link_libraries(test_plainraw_file PRIVATE mviewer_core)
 target_compile_features(test_plainraw_file PRIVATE cxx_std_20)
