@@ -516,7 +516,6 @@ void CompareWorkspace::updateInspectorRows(const std::vector<InspectorSample> &s
     }
 }
 
-
 namespace
 {
 
