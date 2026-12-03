@@ -2,14 +2,16 @@
 
 ## [Unreleased]
 
+## [1.0.241] - 2026-12-03
+
 ### Changed
 
-- The high-zoom YUV pixel-grid overlay labels sample values as `y84` (and `u…`, `v…` when the cell is large enough) instead of a bare integer.
+- The high-zoom YUV pixel-grid overlay labels sample values as `y84` (and `u…`, `v…` when the cell is large enough) instead of a bare integer. This landed on master after the published 1.0.240 installer (PR #423).
 
 ### Fixed
 
-- The centered Clear Filters button no longer stays over the gallery after thumbnails arrive or after leaving an empty folder. It is shown only when a transient filter (search, camera, lens, ISO, subfolders, metadata, or recently viewed) leaves the open folder with nothing to display.
-- Compare mode now draws YUV sample values on the pixel grid (for example `y84`) when Pixel Grid is on and the cell is large enough, including a mixed YUV and JPEG pair and a Y/U/V plane.
+- The centered Clear Filters button no longer stays over the gallery after thumbnails arrive or after leaving an empty folder. It is shown only when a transient filter (search, camera, lens, ISO, subfolders, metadata, or recently viewed) leaves the open folder with nothing to display. (PR #424)
+- Compare mode now draws YUV sample values on the pixel grid (for example `y84`) when Pixel Grid is on and the cell is large enough, including a mixed YUV and JPEG pair and a Y/U/V plane. The status bar also shows Y/U/V. (PR #425)
 
 ## [1.0.240] - 2026-12-03
 

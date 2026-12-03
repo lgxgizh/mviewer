@@ -1,6 +1,6 @@
 # STATUS — MViewer
 
-> Snapshot: 2026-12-03 · Version: **1.0.240** · Release tag: **v1.0.240**
+> Snapshot: 2026-12-03 · Version: **1.0.241** · Release tag: **v1.0.241**
 > Single source of truth for "what the product is right now". For plans, see
 > `docs/roadmap.md` (engineering) and `docs/ROADMAP_PUBLIC.md` (public).
 > Current state summary: Beta, Windows x64 installer + portable zip, English and
@@ -21,6 +21,18 @@
   Strict runner scripts remain available for manual use; `workflow_dispatch`
   runs contracts only, not Dr.Memory. ASan/UBSan/TSan, ordinary tests, and release
   signing/dependencies are unchanged.
+
+## 1.0.241 — YUV grid labels, compare values, Clear Filters (2026-12-03)
+
+- High-zoom YUV pixel-grid values are labeled like `y84` (and `u…` / `v…`
+  when the cell is large enough) instead of a bare integer (PR #423). This
+  landed after the published 1.0.240 installer.
+- The centered Clear Filters button no longer stays over the gallery after
+  thumbnails arrive or after leaving an empty folder; it is shown only when a
+  transient filter leaves the open folder empty (PR #424).
+- Compare mode draws YUV sample values on the pixel grid (for example `y84`)
+  when Pixel Grid is on and the cell is large enough, including a mixed
+  YUV+JPEG pair; the status bar also shows Y/U/V (PR #425).
 
 ## 1.0.240 — RAW/YUV inspect (2026-12-03)
 
