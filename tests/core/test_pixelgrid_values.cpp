@@ -40,6 +40,7 @@ using mviewer::enumeratePixelGrid;
 using mviewer::enumeratePixelGridCells;
 using mviewer::fetchPixelGridPatch;
 using mviewer::fetchPixelGridPatchWith;
+using mviewer::formatPixelGridChannelValue;
 using mviewer::PixelGridCell;
 using mviewer::pixelGridCellPx;
 using mviewer::PixelGridChroma;
@@ -126,6 +127,20 @@ void testThresholds()
     CHECK(!pixelGridRawSaturated(1022, 1023));
     CHECK(!pixelGridRawSaturated(10, 0));
     CHECK(pixelGridRawSaturated(1, 1));
+}
+
+void testFormatChannelValue()
+{
+    CHECK(formatPixelGridChannelValue('y', 84) == "y84");
+    CHECK(formatPixelGridChannelValue('u', 128) == "u128");
+    CHECK(formatPixelGridChannelValue('v', 16) == "v16");
+    CHECK(formatPixelGridChannelValue('y', 0) == "y0");
+    CHECK(formatPixelGridChannelValue('u', 1023) == "u1023");
+    CHECK(formatPixelGridChannelValue('v', 65535) == "v65535");
+    const std::string uvLine =
+        formatPixelGridChannelValue('u', 128) + "," + formatPixelGridChannelValue('v', 16);
+    CHECK(uvLine == "u128,v16");
+    CHECK(uvLine.find(' ') == std::string::npos);
 }
 
 void testChromaBlocks()
@@ -650,6 +665,7 @@ void testYuvAsync(const std::filesystem::path &dir)
 int main()
 {
     testThresholds();
+    testFormatChannelValue();
     testChromaBlocks();
     testClipping();
     testHighZoomLayout();

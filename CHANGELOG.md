@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The high-zoom YUV pixel-grid overlay labels sample values as `y84` (and `u…`, `v…` when the cell is large enough) instead of a bare integer.
+
 ## [1.0.240] - 2026-12-03
 
 ### Added
