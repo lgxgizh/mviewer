@@ -14,9 +14,10 @@
 // P0-4 / M20: keyboard-first compare — day-long work without the mouse.
 void CompareWorkspace::keyPressEvent(QKeyEvent *event)
 {
-    if (handleBasicCompareKey(event) || handleModeCompareKey(event) ||
-        handleChannelCompareKey(event) || handleSyncCompareKey(event) ||
-        handleZoomCompareKey(event) || handleAdvancedCompareKey(event))
+    if (handleInspectCompareKey(event) || handleBasicCompareKey(event) ||
+        handleModeCompareKey(event) || handleChannelCompareKey(event) ||
+        handleSyncCompareKey(event) || handleZoomCompareKey(event) ||
+        handleAdvancedCompareKey(event))
         return;
     QWidget::keyPressEvent(event);
 }

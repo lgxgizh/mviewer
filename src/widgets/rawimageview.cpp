@@ -97,6 +97,7 @@ void RawImageView::clear()
 {
     clearTransientDisplay();
     m_image = QImage();
+    m_inspectImage = QImage();
     m_filteredDisplay = QImage();
     m_backdrop = QImage();
     m_filteredBackdrop = QImage();
@@ -219,6 +220,10 @@ QSize RawImageView::renderSourceSize() const
 
 QRect RawImageView::renderSourceRect() const
 {
+    // Inspect plane is a full-canvas W x H stand-in, so pan, zoom, and ROI stay
+    // in source coordinates. The Space-hold transient still wins.
+    if (m_transientImage.isNull() && !m_inspectImage.isNull() && m_sourceSize.isValid())
+        return QRect(QPoint(0, 0), m_sourceSize);
     return m_transientImage.isNull() ? m_sourceRect : m_transientSourceRect;
 }
 

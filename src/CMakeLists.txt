@@ -117,6 +117,7 @@ add_library(mviewer_core SHARED
     core/SettingsIO.cpp
     core/analysis/ImageOverlay.cpp
     core/analysis/PixelGridSample.cpp
+    core/analysis/RawInspectRender.cpp
     core/analysis/AnalysisEngine.cpp
     core/analysis/AnalysisEngine_metrics.cpp
     core/analysis/YuvMetrics.cpp
@@ -320,6 +321,8 @@ add_library(mviewer_ui STATIC
     imageviewer_queuedecode.cpp
     imageviewer_paint.cpp
     imageviewer_pixelgrid.cpp
+    imageviewer_rawinspect.cpp
+    rawinspectformat.cpp
     imageviewer_transition.cpp
     imageviewer_rawdecode.cpp
     imageviewer_loadingbar.cpp
@@ -375,6 +378,7 @@ add_library(mviewer_ui STATIC
     rendercommandpainter.cpp
     compare_display_manager.cpp
     compareworkspace_controls.cpp
+    compareworkspace_inspect.cpp
     compareworkspace_controls_overlay.cpp
     compareworkspace_toolbar.cpp
     compareworkspace_pane_header.cpp
@@ -423,6 +427,7 @@ add_library(mviewer_ui STATIC
     batchrenamepanel.cpp
     widgets/rawimageview.cpp
     widgets/rawimageview_pixelgrid.cpp
+    widgets/rawimageview_inspect.cpp
     widgets/ViewModeSegment.cpp
     widgets/rawimageview_surface.cpp
     widgets/histogramwidget.cpp
@@ -431,6 +436,7 @@ add_library(mviewer_ui STATIC
     widgets/displayadjustcontroller.cpp
     widgets/paramspreview.cpp
     widgets/rawparamspreview.cpp
+    widgets/rawinspectbar.cpp
     widgets/pixelgrid_values.cpp
     widgets/rawparamspreview_decode.cpp
     widgets/blindtestdialog.cpp

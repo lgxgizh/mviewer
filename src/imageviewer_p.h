@@ -23,6 +23,8 @@
 #include <QLineF>
 #include <QPoint>
 
+struct ImageViewerRawInspectState;
+
 namespace mviewer::ui
 {
 class ScopeWidget;
@@ -70,4 +72,11 @@ struct ImageViewer::Private
         QWidget *spectrumPanel = nullptr;
         mviewer::ui::CvOverlay cvOverlay;
     } tools;
+
+    // Plain RAW / YUV inspect bar and its viewer-local raster. The bar widget
+    // itself stays a QWidget* so overlay layout does not need the state type.
+    std::unique_ptr<ImageViewerRawInspectState> rawInspect;
+    QWidget *rawInspectBar = nullptr;
+    Private();
+    ~Private();
 };

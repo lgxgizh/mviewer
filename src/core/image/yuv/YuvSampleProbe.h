@@ -109,6 +109,18 @@ YuvSamplePatch readCachedYuvRect(const std::string &path, int64_t frameIndex, in
 YuvRoiStats computeYuvRoiStats(const std::string &path, int64_t frameIndex, int x0, int y0, int w,
                                int h, SampleRead mode = SampleRead::Blocking);
 
+// Full unpacked frame from the same four-slot LRU. CachedOrAsync does not read
+// the payload on the caller thread: a miss returns valid=false after one fill.
+struct CachedYuvFrame
+{
+    bool valid = false;
+    Format format;
+    YuvPlanes planes;
+};
+
+CachedYuvFrame cachedYuvFrame(const std::string &path, int64_t frameIndex,
+                              SampleRead mode = SampleRead::Blocking);
+
 // Thread-safe. The 4-slot LRU covers several sources on screen.
 class YuvSampleProbe
 {
@@ -157,6 +169,8 @@ class YuvSampleProbe
                                             int y0, int w, int h, SampleRead mode);
     friend YuvRoiStats computeYuvRoiStats(const std::string &path, int64_t frameIndex, int x0,
                                           int y0, int w, int h, SampleRead mode);
+    friend CachedYuvFrame cachedYuvFrame(const std::string &path, int64_t frameIndex,
+                                         SampleRead mode);
 
     std::shared_ptr<ProbeState> m_state;
 };

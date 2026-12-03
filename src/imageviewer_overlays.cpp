@@ -64,4 +64,20 @@ void ImageViewer::layoutFloatingOverlays()
             panel->raise();
         }
     }
+
+    // Bottom-center strip, just above the frame pill. The top-left histogram
+    // and RAW badges own kTopChipHeight; a top strip would sit on the FFT.
+    if (d->rawInspectBar && d->rawInspectBar->isVisible())
+    {
+        const int hintH = std::max(28, d->rawInspectBar->sizeHint().height());
+        const int hintW = std::max(120, d->rawInspectBar->sizeHint().width());
+        const int w = std::min(hintW, std::max(120, width() - 2 * kMargin));
+        const int x = std::max(kMargin, (width() - w) / 2);
+        const int minY = kMargin + kTopChipHeight;
+        int y = height() - kMargin - kBottomChipHeight - kSlotGap - hintH;
+        if (y < minY)
+            y = minY;
+        d->rawInspectBar->setGeometry(x, y, w, hintH);
+        d->rawInspectBar->raise();
+    }
 }

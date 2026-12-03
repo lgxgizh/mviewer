@@ -44,6 +44,10 @@ class RawImageView : public QWidget
     // Diff overlays stay on the unfiltered source so heatmaps remain RGB.
     const QImage &presentationImage() const
     {
+        // Full-canvas inspect wins over the channel filter. Space-hold transient
+        // still wins while it is held.
+        if (m_transientImage.isNull() && !m_inspectImage.isNull())
+            return m_inspectImage;
         return m_filteredDisplay.isNull() ? displayImage() : m_filteredDisplay;
     }
     void setDisplayOverlay(mviewer::OverlayMode mode);
@@ -177,6 +181,14 @@ class RawImageView : public QWidget
     bool isShowPixelValues() const
     {
         return m_showPixelValues;
+    }
+    // Full-canvas RAW/YUV inspect plane. Not the Space-hold transient.
+    // Does not reset zoom, pan, or the ROI.
+    void setInspectRaster(const QImage &image);
+    void clearInspectRaster();
+    bool hasInspectRaster() const
+    {
+        return !m_inspectImage.isNull();
     }
     void setPixelGridSource(const QString &path, int frameIndex = 0);
     void clearPixelGridSource();
@@ -391,6 +403,7 @@ class RawImageView : public QWidget
     void rebuildFilteredDisplay();
 
     QImage m_image;
+    QImage m_inspectImage; // full-canvas RAW/YUV inspect; not the Space-hold transient
     QImage m_filteredDisplay;
     QImage m_backdrop;
     QImage m_filteredBackdrop;

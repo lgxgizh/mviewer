@@ -527,8 +527,8 @@ void ImageViewer::keyPressEvent(QKeyEvent *event)
     // Shift+digit arrives as Key_Exclam/Key_At/... on Windows.
     const int key = mviewer::ui::normalizedShortcutKey(event);
     const auto mods = event->modifiers();
-    if (handleFrameKey(key, mods) || handleNavigationKey(key) || handleZoomKey(key, mods) ||
-        handleModeKey(key, mods))
+    if (handleInspectKey(key, mods, event->isAutoRepeat()) || handleFrameKey(key, mods) ||
+        handleNavigationKey(key) || handleZoomKey(key, mods) || handleModeKey(key, mods))
         return;
     QWidget::keyPressEvent(event);
 }

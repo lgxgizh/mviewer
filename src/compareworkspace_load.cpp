@@ -47,8 +47,7 @@ void runCompareCapabilityProbe(const std::shared_ptr<CompareLoadBatch> &batch, s
             if (source && pixels > kCompareAnalysisFeasiblePixels)
             {
                 batch->infeasible->fetch_add(1, std::memory_order_relaxed);
-                (*batch->frames)[i] =
-                    std::make_shared<ImageFrame>(source->metadata(), ImageData());
+                (*batch->frames)[i] = std::make_shared<ImageFrame>(source->metadata(), ImageData());
                 skip = true;
             }
         }
@@ -122,6 +121,7 @@ void CompareWorkspace::queueLoadRequests(const std::shared_ptr<LoadBatch> &batch
             mviewer::application::ImageLoadingService::instance().releaseFullPixels(old);
     }
     m_comparePaths = paths;
+    refreshInspectPlaneUi();
     for (size_t i = 0; i < paths.size(); ++i)
     {
         auto *request = batch->requests[i].get();

@@ -270,6 +270,8 @@ void ImageViewer::scheduleRoiStats(const QRect &selection)
     cancelRoiStats();
     if (selection.isEmpty() || !hasDisplayImage())
         return;
+    if (scheduleInspectRoiStats(selection))
+        return;
     if (!m_frame || !m_frame->isValid())
     {
         scheduleRasterRoiStats(selection);

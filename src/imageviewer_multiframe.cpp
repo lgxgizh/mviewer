@@ -523,6 +523,7 @@ void ImageViewer::markClosing()
     if (m_playbackTimer)
         m_playbackTimer->stop();
     removePixelGridSampleHooks();
+    shutdownRawInspect();
 }
 
 void ImageViewer::persistWindowGeometry()

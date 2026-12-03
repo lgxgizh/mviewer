@@ -193,6 +193,7 @@ void ImageViewer::ensureAnnotationsForCurrentPath()
         return;
     d->annotate.store.setSourcePath(m_currentPath);
     d->annotate.store.load();
+    refreshRawInspectBar();
 }
 
 void ImageViewer::handleAnnotateMouseEvent(QMouseEvent *event, int phase)

@@ -555,7 +555,8 @@ QComboBox QAbstractItemView::item:selected {
 /* Floating canvas card: the display-adjust panel and similar overlay cards.
    The DWM rounded border is drawn by the OS, so the QSS border stays a 1px
    hairline instead of a second rounded outline. */
-QWidget#canvasFloatCard {
+QWidget#canvasFloatCard,
+QWidget#rawInspectBar {
     background: {{bg1}};
     border: 1px solid {{border}};
     border-radius: 10px;

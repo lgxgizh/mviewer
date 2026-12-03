@@ -577,6 +577,23 @@ target_include_directories(rawparams_preview_tests PRIVATE ${CMAKE_CURRENT_SOURC
 add_test(NAME rawparams_preview_tests COMMAND rawparams_preview_tests)
 set_tests_properties(rawparams_preview_tests PROPERTIES RUN_SERIAL TRUE TIMEOUT 30)
 
+# Phase 4 inspect bar, compare plane, and shortcut adapter. Offscreen.
+add_executable(rawinspect_bar_tests
+    ${CMAKE_SOURCE_DIR}/tests/test_rawinspect_bar.cpp
+)
+target_link_libraries(rawinspect_bar_tests
+    PRIVATE
+        Qt6::Widgets
+        Qt6::Gui
+        Qt6::Core
+        mviewer_core
+        mviewer_ui
+)
+target_compile_features(rawinspect_bar_tests PRIVATE cxx_std_20)
+target_include_directories(rawinspect_bar_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME rawinspect_bar_tests COMMAND rawinspect_bar_tests)
+set_tests_properties(rawinspect_bar_tests PROPERTIES RUN_SERIAL TRUE TIMEOUT 60)
+
 # Wheel / trackpad zoom factor helper (header-only).
 add_executable(wheel_zoom_tests
     ${CMAKE_SOURCE_DIR}/tests/test_wheel_zoom.cpp
@@ -935,6 +952,12 @@ target_link_libraries(test_pixelgrid_values PRIVATE mviewer_core)
 target_compile_features(test_pixelgrid_values PRIVATE cxx_std_20)
 target_include_directories(test_pixelgrid_values PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 add_test(NAME pixelgrid_values_tests COMMAND test_pixelgrid_values)
+
+add_executable(test_rawinspect ${CMAKE_SOURCE_DIR}/tests/core/test_rawinspect.cpp)
+target_link_libraries(test_rawinspect PRIVATE mviewer_core)
+target_compile_features(test_rawinspect PRIVATE cxx_std_20)
+target_include_directories(test_rawinspect PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME rawinspect_tests COMMAND test_rawinspect)
 
 add_executable(test_plainraw_file ${CMAKE_SOURCE_DIR}/tests/core/test_plainraw_file.cpp)
 target_link_libraries(test_plainraw_file PRIVATE mviewer_core)

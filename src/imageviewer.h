@@ -522,6 +522,18 @@ class ImageViewer : public QOpenGLWidget
     bool handleZoomKey(int key, Qt::KeyboardModifiers modifiers);
     bool handleTransformKey(int key, Qt::KeyboardModifiers modifiers);
     bool handleModeKey(int key, Qt::KeyboardModifiers modifiers);
+    bool handleInspectKey(int key, Qt::KeyboardModifiers modifiers, bool autoRepeat);
+    void refreshRawInspectBar();
+    void shutdownRawInspect();
+    void syncRawInspectPixelValues();
+    void ensureRawInspectChrome();
+    void armRawInspectFillHooks();
+    void retryRawInspectAfterFill();
+    void scheduleRawInspectRender();
+    void applyRawInspectRender(const QString &path, std::uint64_t generation, const QImage &image,
+                               int sourceW, int sourceH);
+    bool paintRawInspectRaster(QPainter &painter);
+    bool scheduleInspectRoiStats(const QRect &selection);
     bool handleScopeKey(int key, Qt::KeyboardModifiers modifiers);
     // Esc: a non-trivial drag rect, then a metadata overlay the user opened,
     // then leave the image view. A click without a drag is not a rect.
