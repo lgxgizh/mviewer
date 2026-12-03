@@ -103,6 +103,7 @@ void RawImageView::clear()
     m_filteredBackdrop = QImage();
     m_backdropSourceSize = {};
     m_metricBadge.clear();
+    m_pixelGridDrawnValues.clear();
     m_sourceSize = {};
     m_sourceRect = {};
     m_scale = m_fitScale = 1.0;
@@ -378,12 +379,11 @@ void RawImageView::paintEvent(QPaintEvent *)
 void RawImageView::drawLiveOverlays(QPainter &p, double cx, double cy, int dw, int dh,
                                     const QSize &sourceSize, double presented)
 {
-    const QRect gridRect = renderSourceRect();
-    const bool gridMatches = mviewer::pixelGridMatchesRaster(
-        displayImage().width(), displayImage().height(), gridRect.width(), gridRect.height(),
-        m_softLoading && m_transientImage.isNull());
-    if (m_pixelGridEnabled && gridMatches && mviewer::pixelGridVisible(presented) &&
-        sourceSize.width() > 0 && sourceSize.height() > 0)
+    // The viewport tile can be a small LOD while the painted inspect plane is
+    // the full frame. Gate on that painted raster, not the tile.
+    m_pixelGridDrawnValues.clear();
+    if (m_pixelGridEnabled && pixelGridMatchesPresentation() &&
+        mviewer::pixelGridVisible(presented) && sourceSize.width() > 0 && sourceSize.height() > 0)
         drawPixelValueGrid(p, cx, cy, dw, dh, sourceSize);
 
     if (!m_transientImage.isNull())

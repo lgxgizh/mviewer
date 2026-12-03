@@ -9,6 +9,7 @@
 ### Fixed
 
 - The centered Clear Filters button no longer stays over the gallery after thumbnails arrive or after leaving an empty folder. It is shown only when a transient filter (search, camera, lens, ISO, subfolders, metadata, or recently viewed) leaves the open folder with nothing to display.
+- Compare mode now draws YUV sample values on the pixel grid (for example `y84`) when Pixel Grid is on and the cell is large enough, including a mixed YUV and JPEG pair and a Y/U/V plane.
 
 ## [1.0.240] - 2026-12-03
 

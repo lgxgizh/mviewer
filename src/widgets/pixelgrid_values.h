@@ -11,6 +11,7 @@
 #include <QString>
 
 #include <functional>
+#include <string>
 
 class QPainter;
 
@@ -41,6 +42,8 @@ struct PixelGridValueContext
     const mviewer::core::rawplain::RawSamplePatch *raw = nullptr;
     const mviewer::core::yuv::YuvSamplePatch *yuv = nullptr;
     PixelGridLumaAt lumaAt;
+    // Optional. Each drawn cell appends its label ("y84", "u128,v16"). Null in production.
+    std::string *drawnValues = nullptr;
 };
 
 struct PixelGridFetchedSamples
@@ -62,10 +65,10 @@ void drawPixelGridValues(QPainter &painter, const PixelGridValueContext &context
 
 // Lines, then a production fetch for path. display may be null; its source rect
 // maps source pixels onto that raster for ink. A null raster uses the native
-// code estimate in PixelGrid.h.
+// code estimate in PixelGrid.h. drawnValues, when set, receives each label.
 void drawPixelGridForPath(QPainter &painter, const QRectF &imageDest, int srcX, int srcY, int srcW,
                           int srcH, const QRectF &visible, const QString &path, int frameIndex,
                           const PixelGridValueOptions &options, const QImage *display,
-                          const QRect &displaySource);
+                          const QRect &displaySource, std::string *drawnValues = nullptr);
 
 } // namespace mviewer::ui

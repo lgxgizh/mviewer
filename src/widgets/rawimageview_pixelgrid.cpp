@@ -1,5 +1,6 @@
 #include "widgets/rawimageview.h"
 
+#include "core/analysis/PixelGrid.h"
 #include "core/analysis/PixelGridSample.h"
 #include "core/image/rawplain/PlainRawFile.h"
 #include "core/image/yuv/YuvSampleProbe.h"
@@ -87,6 +88,22 @@ void RawImageView::clearPixelGridSource()
     setPixelGridSource(QString(), 0);
 }
 
+QRect RawImageView::presentationCoverage() const
+{
+    return renderSourceRect();
+}
+
+bool RawImageView::pixelGridMatchesPresentation() const
+{
+    const QRect coverage = presentationCoverage();
+    const QImage &raster = presentationImage();
+    // softLoading is not a veto: a 1:1 presented raster, including a full-canvas
+    // inspect plane over a smaller viewport tile, is not a lying lattice.
+    // pixelGridMatchesRaster still refuses a raster smaller than the rect it covers.
+    return mviewer::pixelGridMatchesRaster(raster.width(), raster.height(), coverage.width(),
+                                           coverage.height(), false);
+}
+
 void RawImageView::drawPixelValueGrid(QPainter &p, double cx, double cy, int dw, int dh,
                                       const QSize &sourceSize)
 {
@@ -95,7 +112,9 @@ void RawImageView::drawPixelValueGrid(QPainter &p, double cx, double cy, int dw,
     mviewer::ui::PixelGridValueOptions options;
     options.showValues = m_showPixelValues;
     const QImage &raster = presentationImage();
-    mviewer::ui::drawPixelGridForPath(p, dest, 0, 0, sourceSize.width(), sourceSize.height(),
-                                      QRectF(rect()), m_pixelGridPath, m_pixelGridFrame, options,
-                                      raster.isNull() ? nullptr : &raster, renderSourceRect());
+    std::string drawn;
+    mviewer::ui::drawPixelGridForPath(
+        p, dest, 0, 0, sourceSize.width(), sourceSize.height(), QRectF(rect()), m_pixelGridPath,
+        m_pixelGridFrame, options, raster.isNull() ? nullptr : &raster, renderSourceRect(), &drawn);
+    m_pixelGridDrawnValues = QString::fromStdString(drawn);
 }

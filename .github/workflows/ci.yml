@@ -498,9 +498,15 @@ jobs:
           # reports a new/delete race inside libQt6Gui with no MViewer shared
           # state on the racing thread. Keep it off this leg with the other
           # widget suites; do not add a QtGui suppress-all.
+          # compare_yuv_pixel_grid_tests matches the yuv regex but is a
+          # CompareWorkspace / RawImageView QWidget paint test: show +
+          # processEvents + repaint / drawBaseLayer. TSan then reports a
+          # new/delete race inside libQt6Gui on a Qt pooled thread with no
+          # MViewer shared state on the racing thread. Keep it off this leg
+          # with the other widget suites; do not add a QtGui suppress-all.
           ctest --output-on-failure -j 2 --timeout 900 \
             -R "cache|thumbnail|yuv|scheduler|filesystem|fft|hdr|ciede|^session_package_tests$" \
-            -E "^browse_rotate_thumbnail_tests$"
+            -E "^(browse_rotate_thumbnail_tests|compare_yuv_pixel_grid_tests)$"
 
   # ---------------------------------------------------------------------------
   # windows-build-and-test — MSVC + Qt 6.8.0, build + warnings gate + CTest

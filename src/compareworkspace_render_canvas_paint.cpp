@@ -44,7 +44,7 @@ void CompareWorkspace::paintCompareCanvas()
         const RawImageView *view = m_cellViews[index];
         const auto &transform = m_engine.cellTransform(index);
         stream << view->presentationImage().cacheKey() << view->overlay().cacheKey()
-               << view->sourceSize() << view->sourceRect() << view->overlayOpacity()
+               << view->sourceSize() << view->presentationCoverage() << view->overlayOpacity()
                << transform.scale << transform.offset.x << transform.offset.y;
     }
     stream << m_engine.syncTransform().offset.x << m_engine.syncTransform().offset.y << m_syncDrag
@@ -161,11 +161,10 @@ void CompareWorkspace::drawCanvasPixelGrid(QPainter &p)
         const QSize sourceSize = view->sourceSize();
         if (!sourceSize.isValid() || sourceSize.width() <= 0 || sourceSize.height() <= 0)
             return;
-        // Same gate as RawImageView: no lattice over a soft / lower-density raster.
-        // Raster, source rect, and soft-load flag belong to the image just drawn.
-        if (!mviewer::pixelGridMatchesRaster(view->image().width(), view->image().height(),
-                                             view->sourceRect().width(),
-                                             view->sourceRect().height(), view->softLoading()))
+        // Same gate as RawImageView: the painted raster (inspect plane or LOD),
+        // not the viewport tile. A stand-in smaller than the rect it covers
+        // still draws no lattice.
+        if (!view->pixelGridMatchesPresentation())
             return;
         const QRectF geom = canvasPaneGeometry(slot);
         const QRectF dest = cellFullDestRect(image, geom);
@@ -182,9 +181,9 @@ void CompareWorkspace::drawCanvasPixelGrid(QPainter &p)
         mviewer::ui::PixelGridValueOptions options;
         options.showValues = view->isShowPixelValues();
         const QImage &raster = view->presentationImage();
-        mviewer::ui::drawPixelGridForPath(p, dest, 0, 0, sourceSize.width(), sourceSize.height(),
-                                          geom, path, frame, options,
-                                          raster.isNull() ? nullptr : &raster, view->sourceRect());
+        mviewer::ui::drawPixelGridForPath(
+            p, dest, 0, 0, sourceSize.width(), sourceSize.height(), geom, path, frame, options,
+            raster.isNull() ? nullptr : &raster, view->presentationCoverage());
     };
     if (d->splitChk && d->splitChk->isChecked())
     {
