@@ -924,6 +924,12 @@ target_compile_features(test_plainraw_render PRIVATE cxx_std_20)
 target_include_directories(test_plainraw_render PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 add_test(NAME plainraw_render_tests COMMAND test_plainraw_render)
 
+add_executable(test_plainraw_inspect ${CMAKE_SOURCE_DIR}/tests/core/test_plainraw_inspect.cpp)
+target_link_libraries(test_plainraw_inspect PRIVATE mviewer_core)
+target_compile_features(test_plainraw_inspect PRIVATE cxx_std_20)
+target_include_directories(test_plainraw_inspect PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME plainraw_inspect_tests COMMAND test_plainraw_inspect)
+
 add_executable(test_plainraw_file ${CMAKE_SOURCE_DIR}/tests/core/test_plainraw_file.cpp)
 target_link_libraries(test_plainraw_file PRIVATE mviewer_core)
 target_compile_features(test_plainraw_file PRIVATE cxx_std_20)
@@ -1068,6 +1074,12 @@ target_link_libraries(test_yuv_sample PRIVATE mviewer_core)
 target_compile_features(test_yuv_sample PRIVATE cxx_std_20)
 target_include_directories(test_yuv_sample PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 add_test(NAME yuv_sample_tests COMMAND test_yuv_sample)
+
+add_executable(test_yuv_plane_render ${CMAKE_SOURCE_DIR}/tests/core/test_yuv_plane_render.cpp)
+target_link_libraries(test_yuv_plane_render PRIVATE mviewer_core)
+target_compile_features(test_yuv_plane_render PRIVATE cxx_std_20)
+target_include_directories(test_yuv_plane_render PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME yuv_plane_render_tests COMMAND test_yuv_plane_render)
 
 # ADR 032: per-plane YUV PSNR / SSIM and sequence compare.
 add_executable(test_yuv_metrics ${CMAKE_SOURCE_DIR}/tests/core/test_yuv_metrics.cpp)

@@ -154,8 +154,8 @@ void promoteEntry(std::vector<SampleEntry> &entries, std::size_t index)
     entries.insert(entries.begin(), std::move(hit));
 }
 
-// Caller holds sampleMutex().
-bool lookupSampleLocked(const std::string &id, int x, int y, DumpKind kind, std::string &text)
+// Caller holds sampleMutex(). Promotes a hit to the front.
+SampleEntry *findEntryLocked(const std::string &id)
 {
     auto &entries = sampleCache().entries;
     for (std::size_t i = 0; i < entries.size(); ++i)
@@ -165,10 +165,21 @@ bool lookupSampleLocked(const std::string &id, int x, int y, DumpKind kind, std:
             continue;
         }
         promoteEntry(entries, i);
-        text = sampleLine(entries.front().params, entries.front().samples, x, y, kind);
-        return true;
+        return &entries.front();
     }
-    return false;
+    return nullptr;
+}
+
+// Caller holds sampleMutex().
+bool lookupSampleLocked(const std::string &id, int x, int y, DumpKind kind, std::string &text)
+{
+    const SampleEntry *hit = findEntryLocked(id);
+    if (hit == nullptr)
+    {
+        return false;
+    }
+    text = sampleLine(hit->params, hit->samples, x, y, kind);
+    return true;
 }
 
 void storeSample(std::string id, const Params &params, std::vector<std::uint16_t> samples)
@@ -290,6 +301,53 @@ std::string plainRawSampleText(const std::string &path, int x, int y, SampleRead
             return {};
         }
         return readAndStoreSample(path, std::move(info), id, x, y, kind);
+    }
+    catch (...)
+    {
+        return {};
+    }
+}
+
+CachedPlainRaw cachedPlainRawFrame(const std::string &path, SampleRead mode)
+{
+    try
+    {
+        CachedPlainRaw out;
+        if (!isPlainRawPath(path))
+        {
+            return out;
+        }
+        PlainRawFileInfo info = resolvePlainRawFile(path);
+        if (!info.resolved.known)
+        {
+            return out;
+        }
+        const std::string id = cacheIdentity(path, info.resolved.params, info.fileSize);
+        {
+            std::lock_guard<std::mutex> lock(sampleMutex());
+            if (const SampleEntry *hit = findEntryLocked(id))
+            {
+                out.valid = true;
+                out.params = hit->params;
+                out.samples = hit->samples;
+                return out;
+            }
+        }
+        if (mode == SampleRead::CachedOrAsync)
+        {
+            startSampleFill(path);
+            return out;
+        }
+        std::vector<std::uint16_t> samples;
+        if (!readPlainRawSamples(path, info, samples, nullptr))
+        {
+            return out;
+        }
+        out.valid = true;
+        out.params = info.resolved.params;
+        out.samples = samples;
+        storeSample(id, out.params, std::move(samples));
+        return out;
     }
     catch (...)
     {
