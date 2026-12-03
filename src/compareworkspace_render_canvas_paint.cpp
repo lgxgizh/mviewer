@@ -3,7 +3,7 @@
 #include "compareworkspace_p.h"
 
 #include "widgets/infooverlay.h"
-#include "widgets/pixelgrid.h"
+#include "widgets/pixelgrid_values.h"
 #include "widgets/roioverlay.h"
 
 #include <QDataStream>
@@ -36,7 +36,8 @@ void CompareWorkspace::paintCompareCanvas()
     QDataStream stream(&key, QIODevice::WriteOnly);
     stream << cv->size() << cv->devicePixelRatioF() << m_splitPos << m_overlayAlpha << m_checkerSize
            << static_cast<int>(m_displayOverlay) << (d->splitChk && d->splitChk->isChecked())
-           << (m_swipeChk && m_swipeChk->isChecked()) << (d->overlayChk && d->overlayChk->isChecked())
+           << (m_swipeChk && m_swipeChk->isChecked())
+           << (d->overlayChk && d->overlayChk->isChecked())
            << (d->checkerChk && d->checkerChk->isChecked()) << m_canvasTemporaryPane;
     for (int index = 0; index < 2; ++index)
     {
@@ -168,7 +169,22 @@ void CompareWorkspace::drawCanvasPixelGrid(QPainter &p)
             return;
         const QRectF geom = canvasPaneGeometry(slot);
         const QRectF dest = cellFullDestRect(image, geom);
-        mviewer::ui::drawPixelGrid(p, dest, 0, 0, sourceSize.width(), sourceSize.height(), geom);
+        QString path = view->pixelGridSourcePath();
+        int frame = view->pixelGridFrameIndex();
+        if (const ImageFrame *live = m_engine.imageAt(image))
+        {
+            if (!live->metadata().filePath.empty())
+            {
+                path = QString::fromStdString(live->metadata().filePath);
+                frame = live->frameIndex();
+            }
+        }
+        mviewer::ui::PixelGridValueOptions options;
+        options.showValues = view->isShowPixelValues();
+        const QImage &raster = view->presentationImage();
+        mviewer::ui::drawPixelGridForPath(p, dest, 0, 0, sourceSize.width(), sourceSize.height(),
+                                          geom, path, frame, options,
+                                          raster.isNull() ? nullptr : &raster, view->sourceRect());
     };
     if (d->splitChk && d->splitChk->isChecked())
     {

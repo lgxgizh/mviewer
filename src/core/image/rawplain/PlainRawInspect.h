@@ -138,6 +138,7 @@ struct RawSamplePatch
     int height = 0;
     int bitDepth = 10;
     int blackLevel = 0;
+    int whiteLevel = 0; // effectiveWhiteLevel(params); 0 when the patch is invalid
     Cfa cfa = Cfa::RGGB;
     std::vector<std::uint16_t> values;
 };

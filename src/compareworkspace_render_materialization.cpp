@@ -46,6 +46,17 @@ bool sharpDisplayPass(const mviewer::ui::CompareDisplayRequest &request)
     return !request.preview && !request.provisional;
 }
 
+void setComparePixelGridSource(RawImageView *view, const ImageFrame *img)
+{
+    if (!view)
+        return;
+    if (img && !img->metadata().filePath.empty())
+        view->setPixelGridSource(QString::fromStdString(img->metadata().filePath),
+                                 img->frameIndex());
+    else
+        view->clearPixelGridSource();
+}
+
 // Full-frame scale to an exact size. Sharp owns the non-preview pass.
 // Preview and provisional stay on gamma bilinear.
 ImageData scaleDisplayToTarget(const ImageData &src, int width, int height, bool sharp,
@@ -416,6 +427,7 @@ void CompareWorkspace::buildCompareCells(int n, int columns)
         // one async Analysis batch scheduled below, never a synchronous
         // conversion on the UI thread.
         const ImageFrame *img = m_engine.imageAt(i);
+        setComparePixelGridSource(view, img);
         m_cellHists.push_back(createPaneHistogramOverlay(cellWidget, i, m_paneHistOverlay));
 
         const QString cellName = img ? QString::fromStdString(img->metadata().fileName) : QString();

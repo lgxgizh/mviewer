@@ -3,7 +3,6 @@
 
 #include "core/analysis/AnalysisEngine.h"
 #include "core/analysis/ImageOverlay.h"
-#include "core/analysis/PixelGrid.h"
 #include "core/analyzer/Analyzer.h"
 #include "core/image/QtConvert.h"
 #include "core/render/TileSeam.h"
@@ -13,7 +12,6 @@
 #include "gpu/ImageBlitterShader.h"
 #include "imageviewer_tile_seam.h"
 #include "widgets/infooverlay.h"
-#include "widgets/pixelgrid.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -211,35 +209,6 @@ void ImageViewer::computeHistogram()
         m_histogram[i] = static_cast<int>(
             std::min<int64_t>(hist.luminance[i], static_cast<int64_t>(0x7FFFFFFF)));
     m_hasHistogram = true;
-}
-
-void ImageViewer::drawPixelGridOverlay(QPainter &painter)
-{
-    if (!m_pixelGridEnabled)
-        return;
-    int imageW = 0;
-    int imageH = 0;
-    if (m_lodMode && m_raster.sourceSize.isValid())
-    {
-        imageW = m_raster.sourceSize.width();
-        imageH = m_raster.sourceSize.height();
-    }
-    else if (m_tiles.imageW > 0 && m_tiles.imageH > 0)
-    {
-        imageW = m_tiles.imageW;
-        imageH = m_tiles.imageH;
-    }
-    if (imageW <= 0 || imageH <= 0 || !mviewer::pixelGridVisible(m_view.scale))
-        return;
-    int sx = 0;
-    int sy = 0;
-    int sw = 0;
-    int sh = 0;
-    m_view.imageRectToScreen(0, 0, imageW, imageH, sx, sy, sw, sh);
-    if (sw <= 0 || sh <= 0)
-        return;
-    mviewer::ui::drawPixelGrid(painter, QRectF(sx, sy, sw, sh), 0, 0, imageW, imageH,
-                               QRectF(rect()));
 }
 
 void ImageViewer::drawOverlayBadge(QPainter &painter)

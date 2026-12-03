@@ -116,6 +116,7 @@ add_library(mviewer_core SHARED
     core/SelfTest.cpp
     core/SettingsIO.cpp
     core/analysis/ImageOverlay.cpp
+    core/analysis/PixelGridSample.cpp
     core/analysis/AnalysisEngine.cpp
     core/analysis/AnalysisEngine_metrics.cpp
     core/analysis/YuvMetrics.cpp
@@ -318,6 +319,7 @@ add_library(mviewer_ui STATIC
     imageviewer_displaycolor.cpp
     imageviewer_queuedecode.cpp
     imageviewer_paint.cpp
+    imageviewer_pixelgrid.cpp
     imageviewer_transition.cpp
     imageviewer_rawdecode.cpp
     imageviewer_loadingbar.cpp
@@ -420,6 +422,7 @@ add_library(mviewer_ui STATIC
     batchdialog.cpp
     batchrenamepanel.cpp
     widgets/rawimageview.cpp
+    widgets/rawimageview_pixelgrid.cpp
     widgets/ViewModeSegment.cpp
     widgets/rawimageview_surface.cpp
     widgets/histogramwidget.cpp
@@ -428,6 +431,7 @@ add_library(mviewer_ui STATIC
     widgets/displayadjustcontroller.cpp
     widgets/paramspreview.cpp
     widgets/rawparamspreview.cpp
+    widgets/pixelgrid_values.cpp
     widgets/rawparamspreview_decode.cpp
     widgets/blindtestdialog.cpp
     widgets/pythonscriptdialog.cpp

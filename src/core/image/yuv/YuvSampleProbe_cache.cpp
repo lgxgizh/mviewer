@@ -134,7 +134,15 @@ struct YuvSampleProbe::ProbeState
     std::vector<std::string> inflight;
     uint64_t reads = 0;
     uint64_t epoch = 0;
+    struct Listener
+    {
+        uint64_t id = 0;
+        std::function<void()> hook;
+    };
+
     std::function<void()> onFillDone;
+    std::vector<Listener> listeners;
+    uint64_t nextListener = 1;
     std::function<void()> openHook;
     std::atomic<bool> alive{true};
 };
@@ -190,35 +198,66 @@ bool loadFrame(const std::shared_ptr<YuvSampleProbe::ProbeState> &state, const s
     return true;
 }
 
-void postFillHook(const std::shared_ptr<YuvSampleProbe::ProbeState> &state)
+void invokeFillHook(const std::function<void()> &hook)
 {
-    std::function<void()> hook;
-    {
-        std::lock_guard<std::mutex> lock(state->mutex);
-        if (!state->alive.load())
-        {
-            return;
-        }
-        hook = state->onFillDone;
-    }
     if (!hook)
     {
         return;
     }
+    try
+    {
+        hook();
+    }
+    catch (...)
+    {
+        // @FIXME: the fill-done hook must not propagate out of the dispatcher.
+    }
+}
+
+struct CopiedFillHooks
+{
+    std::function<void()> primary;
+    std::vector<std::function<void()>> extra;
+};
+
+CopiedFillHooks copyFillHooks(const std::shared_ptr<YuvSampleProbe::ProbeState> &state)
+{
+    CopiedFillHooks copied;
+    std::lock_guard<std::mutex> lock(state->mutex);
+    if (!state->alive.load())
+    {
+        return copied;
+    }
+    copied.primary = state->onFillDone;
+    copied.extra.reserve(state->listeners.size());
+    for (const YuvSampleProbe::ProbeState::Listener &listener : state->listeners)
+    {
+        if (listener.hook)
+        {
+            copied.extra.push_back(listener.hook);
+        }
+    }
+    return copied;
+}
+
+void postFillHook(const std::shared_ptr<YuvSampleProbe::ProbeState> &state)
+{
+    CopiedFillHooks copied = copyFillHooks(state);
+    if (!copied.primary && copied.extra.empty())
+    {
+        return;
+    }
     mvcore::postToMainThread(
-        [state, hook]()
+        [state, copied = std::move(copied)]()
         {
             if (!state->alive.load())
             {
                 return;
             }
-            try
+            invokeFillHook(copied.primary);
+            for (const std::function<void()> &hook : copied.extra)
             {
-                hook();
-            }
-            catch (...)
-            {
-                // @FIXME: the fill-done hook must not propagate out of the dispatcher.
+                invokeFillHook(hook);
             }
         });
 }
@@ -458,6 +497,39 @@ void YuvSampleProbe::setOnFillDone(std::function<void()> hook)
     }
     std::lock_guard<std::mutex> lock(m_state->mutex);
     m_state->onFillDone = std::move(hook);
+}
+
+uint64_t YuvSampleProbe::addOnFillDone(std::function<void()> hook)
+{
+    if (!m_state || !hook)
+    {
+        return 0;
+    }
+    std::lock_guard<std::mutex> lock(m_state->mutex);
+    const uint64_t id = m_state->nextListener++;
+    if (id == 0)
+    {
+        return 0;
+    }
+    ProbeState::Listener listener;
+    listener.id = id;
+    listener.hook = std::move(hook);
+    m_state->listeners.push_back(std::move(listener));
+    return id;
+}
+
+void YuvSampleProbe::removeOnFillDone(uint64_t id)
+{
+    if (!m_state || id == 0)
+    {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(m_state->mutex);
+    std::vector<ProbeState::Listener> &listeners = m_state->listeners;
+    listeners.erase(std::remove_if(listeners.begin(), listeners.end(),
+                                   [id](const ProbeState::Listener &listener)
+                                   { return listener.id == id; }),
+                    listeners.end());
 }
 
 void YuvSampleProbe::setOpenHook(std::function<void()> hook)

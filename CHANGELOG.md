@@ -8,6 +8,7 @@
 - Plain RAW inspect in core: separate R/Gr/Gb/B phases, mosaic and per-plane views, a signed Gr-Gb difference, a 2x2 split, quad statistics, and a rectangle sample. The rectangle reuses the existing four-frame sample cache and does not read the payload on the caller thread in CachedOrAsync mode.
 - YUV plane inspect in core reads native planes (Y, U, V, chroma-only, and a 2x2 split) instead of reconstructing them from 8-bit RGB.
 - YuvSampleProbe keeps four unpacked frames in an LRU. CachedOrAsync fills a miss on the Analysis pool and can notify when the frame is stored. Rectangle samples and ROI statistics are available in memory or from that cache.
+- High-zoom pixel grid draws plain RAW DN and native YUV sample values when a screen pixel is at least 44 px (phase mark, and U/V or CFA labels from 64 px). A cache miss keeps the line grid and fills values after the background read. JPEG and PNG are unchanged.
 
 ### Changed
 

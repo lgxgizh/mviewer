@@ -12,7 +12,9 @@
 #include <QVector>
 #include <QWidget>
 
+#include <atomic>
 #include <cstdint>
+#include <memory>
 
 class QTimer;
 
@@ -26,6 +28,7 @@ class RawImageView : public QWidget
 
   public:
     explicit RawImageView(QWidget *parent = nullptr);
+    ~RawImageView() override;
 
     const QImage &image() const
     {
@@ -168,6 +171,22 @@ class RawImageView : public QWidget
     bool isPixelGridEnabled() const
     {
         return m_pixelGridEnabled;
+    }
+    // High-zoom DN / YUV digits. Default on. Empty path keeps the line grid only.
+    void setShowPixelValues(bool on);
+    bool isShowPixelValues() const
+    {
+        return m_showPixelValues;
+    }
+    void setPixelGridSource(const QString &path, int frameIndex = 0);
+    void clearPixelGridSource();
+    QString pixelGridSourcePath() const
+    {
+        return m_pixelGridPath;
+    }
+    int pixelGridFrameIndex() const
+    {
+        return m_pixelGridFrame;
     }
 
     void setCellIndex(int idx)
@@ -360,6 +379,10 @@ class RawImageView : public QWidget
     void drawBaseLayer(QPainter &p);
     void drawLiveOverlays(QPainter &p, double cx, double cy, int dw, int dh,
                           const QSize &sourceSize, double presented);
+    void drawPixelValueGrid(QPainter &p, double cx, double cy, int dw, int dh,
+                            const QSize &sourceSize);
+    void syncPixelGridFillHooks();
+    void removePixelGridFillHooks();
     void drawCornerBadge(QPainter &p, const QString &txt, const QColor &bg, bool right);
     void releaseBaseSurface();
     QSize renderSourceSize() const;
@@ -377,6 +400,12 @@ class RawImageView : public QWidget
     QString m_filenameOverlayText;
     bool m_filenameOverlayVisible = false;
     bool m_pixelGridEnabled = false;
+    bool m_showPixelValues = true;
+    QString m_pixelGridPath;
+    int m_pixelGridFrame = 0;
+    std::uint64_t m_plainRawFillHook = 0;
+    std::uint64_t m_yuvFillHook = 0;
+    std::shared_ptr<std::atomic<bool>> m_pixelGridAlive;
     QSize m_sourceSize;
     QRect m_sourceRect;
     QImage m_transientImage;
