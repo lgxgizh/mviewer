@@ -200,6 +200,19 @@ class RawImageView : public QWidget
     {
         return m_pixelGridFrame;
     }
+    // Source rectangle covered by presentationImage(). Full frame while a
+    // full-canvas inspect plane is showing; the LOD rect otherwise.
+    QRect presentationCoverage() const;
+    // True when the painted raster is dense enough for presentationCoverage().
+    // A stand-in smaller than that rect is not a lattice. A matching raster
+    // stays eligible while the soft-load badge is still up.
+    bool pixelGridMatchesPresentation() const;
+    // Labels drawn by the last pixel-grid paint ("y84", "u128,v16"). Empty when
+    // the grid was skipped or the sample patch was not ready.
+    QString pixelGridDrawnValues() const
+    {
+        return m_pixelGridDrawnValues;
+    }
 
     void setCellIndex(int idx)
     {
@@ -416,6 +429,7 @@ class RawImageView : public QWidget
     bool m_showPixelValues = true;
     QString m_pixelGridPath;
     int m_pixelGridFrame = 0;
+    QString m_pixelGridDrawnValues;
     std::uint64_t m_plainRawFillHook = 0;
     std::uint64_t m_yuvFillHook = 0;
     std::shared_ptr<std::atomic<bool>> m_pixelGridAlive;

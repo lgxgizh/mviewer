@@ -198,7 +198,8 @@ QRectF CompareWorkspace::cellDestRect(int idx, const QRectF &geom) const
     const QRectF full = cellFullDestRect(idx, geom);
     if (full.isEmpty() || idx < 0 || idx >= m_cellViews.size() || !m_cellViews[idx])
         return {};
-    const QRect sourceRect = m_cellViews[idx]->sourceRect();
+    // Inspect planes cover the full frame. The LOD rect would squash that raster.
+    const QRect sourceRect = m_cellViews[idx]->presentationCoverage();
     const QSize sourceSize = m_cellViews[idx]->sourceSize();
     if (!sourceRect.isValid() || !sourceSize.isValid())
         return {};

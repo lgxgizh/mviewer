@@ -6,6 +6,10 @@
 
 - The high-zoom YUV pixel-grid overlay labels sample values as `y84` (and `u…`, `v…` when the cell is large enough) instead of a bare integer.
 
+### Fixed
+
+- Compare mode now draws YUV sample values on the pixel grid (for example `y84`) when Pixel Grid is on and the cell is large enough, including a mixed YUV and JPEG pair and a Y/U/V plane.
+
 ## [1.0.240] - 2026-12-03
 
 ### Added

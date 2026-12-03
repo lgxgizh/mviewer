@@ -94,6 +94,15 @@ int clampLuma(int luma)
     return luma;
 }
 
+void appendDrawnValue(const PixelGridValueContext &context, const std::string &text)
+{
+    if (context.drawnValues == nullptr || text.empty())
+        return;
+    if (!context.drawnValues->empty())
+        *context.drawnValues += ' ';
+    *context.drawnValues += text;
+}
+
 int displayedLuma(const PixelGridLumaAt &lumaAt, int x, int y, int fallback)
 {
     if (lumaAt)
@@ -209,6 +218,7 @@ void drawRawCell(QPainter &painter, const mviewer::PixelGridCell &cell,
     if (showLabel)
         number.adjust(0.0, rect.height() * 0.16, 0.0, 0.0);
     painter.drawText(number, Qt::AlignCenter, QString::number(shown));
+    appendDrawnValue(context, std::to_string(shown));
 }
 
 void drawYuvCell(QPainter &painter, const mviewer::PixelGridCell &cell,
@@ -235,6 +245,7 @@ void drawYuvCell(QPainter &painter, const mviewer::PixelGridCell &cell,
                               cell.srcY, cr);
     painter.setPen(inkFor(luma, false));
     const std::string yText = mviewer::formatPixelGridChannelValue('y', static_cast<int>(yCode));
+    appendDrawnValue(context, yText);
     if (!uv)
     {
         painter.setFont(valueFont);
@@ -251,6 +262,7 @@ void drawYuvCell(QPainter &painter, const mviewer::PixelGridCell &cell,
     const std::string uvText = mviewer::formatPixelGridChannelValue('u', static_cast<int>(cb)) +
                                "," +
                                mviewer::formatPixelGridChannelValue('v', static_cast<int>(cr));
+    appendDrawnValue(context, uvText);
     painter.drawText(uvBox, Qt::AlignCenter, QString::fromLatin1(uvText.c_str()));
 }
 
@@ -400,7 +412,7 @@ void drawPixelGridValues(QPainter &painter, const PixelGridValueContext &context
 void drawPixelGridForPath(QPainter &painter, const QRectF &imageDest, int srcX, int srcY, int srcW,
                           int srcH, const QRectF &visible, const QString &path, int frameIndex,
                           const PixelGridValueOptions &options, const QImage *display,
-                          const QRect &displaySource)
+                          const QRect &displaySource, std::string *drawnValues)
 {
     try
     {
@@ -412,6 +424,7 @@ void drawPixelGridForPath(QPainter &painter, const QRectF &imageDest, int srcX, 
         context.srcH = srcH;
         context.visible = visible;
         context.options = options;
+        context.drawnValues = drawnValues;
         if (display != nullptr && !display->isNull())
         {
             const QImage *raster = display;

@@ -6,6 +6,8 @@
 #include "Theme.h"
 #include "core/analysis/PixelInspector.h"
 #include "core/image/rawplain/PlainRawFile.h"
+#include "core/image/yuv/YuvFile.h"
+#include "core/image/yuv/YuvSampleProbe.h"
 
 #include <cmath>
 #include <utility>
@@ -514,6 +516,33 @@ void CompareWorkspace::updateInspectorRows(const std::vector<InspectorSample> &s
     }
 }
 
+
+namespace
+{
+
+void appendStoredSampleText(QString &info, const ImageFrame &frame, int x, int y)
+{
+    const std::string &path = frame.metadata().filePath;
+    const std::string rawText = mviewer::core::rawplain::plainRawSampleText(
+        path, x, y, mviewer::core::rawplain::SampleRead::CachedOrAsync);
+    if (!rawText.empty())
+    {
+        info += QStringLiteral("  ") + QString::fromStdString(rawText);
+        return;
+    }
+    if (!mviewer::core::yuv::isYuvPath(path))
+        return;
+    // Same contract as MainWindow::yuvSampleText: a miss fills in the background.
+    const mviewer::core::yuv::YuvSample sample =
+        mviewer::core::yuv::YuvSampleProbe::instance().sample(
+            path, frame.frameIndex(), x, y, mviewer::core::yuv::SampleRead::CachedOrAsync);
+    const std::string yuvText = mviewer::core::yuv::formatYuvSample(sample);
+    if (!yuvText.empty())
+        info += QStringLiteral("  ") + QString::fromStdString(yuvText);
+}
+
+} // namespace
+
 QString CompareWorkspace::formatPixelInfo(int cellIndex, const QString &cellName, int x, int y,
                                           const mviewer::core::AnalysisPixel &sample) const
 {
@@ -533,13 +562,7 @@ QString CompareWorkspace::formatPixelInfo(int cellIndex, const QString &cellName
             : CellAdjust{};
     if (cellFrame && cellAdjust.rotation % 360 == 0 && !cellAdjust.flipH && !cellAdjust.flipV &&
         !cellAdjust.hasCrop)
-    {
-        const std::string rawText = mviewer::core::rawplain::plainRawSampleText(
-            cellFrame->metadata().filePath, x, y,
-            mviewer::core::rawplain::SampleRead::CachedOrAsync);
-        if (!rawText.empty())
-            info += QStringLiteral("  ") + QString::fromStdString(rawText);
-    }
+        appendStoredSampleText(info, *cellFrame, x, y);
     const int baseIdx = diffBaseIndex();
     if (cellIndex != baseIdx && baseIdx >= 0 && baseIdx < m_engine.imageCount())
     {

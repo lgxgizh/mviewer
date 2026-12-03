@@ -976,6 +976,25 @@ target_include_directories(compare_unlinked_hold_tests PRIVATE ${CMAKE_CURRENT_S
 add_test(NAME compare_unlinked_hold_tests COMMAND compare_unlinked_hold_tests)
 set_tests_properties(compare_unlinked_hold_tests PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
 
+# Compare pixel grid must draw YUV sample labels (y84 / u128,v16) on a mixed
+# YUV+JPEG pair once a cell is at least 44 px, including a full-canvas inspect
+# plane over a smaller viewport tile.
+add_executable(compare_yuv_pixel_grid_tests
+    ${CMAKE_SOURCE_DIR}/tests/test_compare_yuv_pixel_grid.cpp
+)
+target_link_libraries(compare_yuv_pixel_grid_tests
+    PRIVATE
+        Qt6::Widgets
+        Qt6::Gui
+        Qt6::Core
+        mviewer_core
+        mviewer_ui
+)
+target_compile_features(compare_yuv_pixel_grid_tests PRIVATE cxx_std_20)
+target_include_directories(compare_yuv_pixel_grid_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME compare_yuv_pixel_grid_tests COMMAND compare_yuv_pixel_grid_tests)
+set_tests_properties(compare_yuv_pixel_grid_tests PROPERTIES RUN_SERIAL TRUE TIMEOUT 180)
+
 # M52: pure source-backed Compare display planning regression matrix. The
 # planner owns no widget or decoder state, so this remains deterministic and
 # proves placeholder/Fit/zoom/pan/DPR/crop/rotation/supersession semantics.
