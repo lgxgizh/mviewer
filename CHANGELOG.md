@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.240] - 2026-12-03
+
 ### Added
 
 - RAW and YUV parameter dialogs show a 280×260 live thumbnail preview (Fit / 1:1 center, RAW CFA cycle, YUV UV/VU swap and frame 0/mid/last) with 100 ms debounce and off-thread decode, so parameter mistakes are visible before OK.

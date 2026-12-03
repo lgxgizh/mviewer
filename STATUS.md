@@ -1,6 +1,6 @@
 # STATUS — MViewer
 
-> Snapshot: 2026-12-01 · Version: **1.0.239** · Release tag: **v1.0.239**
+> Snapshot: 2026-12-03 · Version: **1.0.240** · Release tag: **v1.0.240**
 > Single source of truth for "what the product is right now". For plans, see
 > `docs/roadmap.md` (engineering) and `docs/ROADMAP_PUBLIC.md` (public).
 > Current state summary: Beta, Windows x64 installer + portable zip, English and
@@ -21,6 +21,20 @@
   Strict runner scripts remain available for manual use; `workflow_dispatch`
   runs contracts only, not Dr.Memory. ASan/UBSan/TSan, ordinary tests, and release
   signing/dependencies are unchanged.
+
+## 1.0.240 — RAW/YUV inspect (2026-12-03)
+
+- Plain RAW and YUV parameter dialogs show a live 280×260 thumbnail preview
+  before OK (PR #418).
+- Core inspect can show Bayer phases, mosaic or per-plane views, Gr-Gb, and
+  native YUV planes from the cached unpacked samples, without rewriting the
+  RGB cache (PR #419).
+- The high-zoom pixel grid draws plain RAW DN and native YUV values (PR #420).
+- An on-canvas inspect bar appears only for plain RAW and YUV (RGB, mosaic or
+  planes, Gr-Gb or chroma, 2×2, black subtract, linear, false color, pixel
+  values, and the existing parameter dialog). Compare syncs one plane across
+  matching panes. Alt+0..7 / Alt+0..5 switch the plane; bare V toggles pixel
+  values (PR #421). JPEG and PNG are unchanged.
 
 ## 1.0.239 — hide leftover empty-state Open File button (2026-12-01)
 
