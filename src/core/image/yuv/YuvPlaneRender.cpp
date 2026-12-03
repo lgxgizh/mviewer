@@ -325,7 +325,7 @@ ImageData scaleNearest(const ImageData &src, int outW, int outH)
     return dst;
 }
 
-ImageData applyMaxEdge(ImageData image, int maxEdge)
+ImageData applyMaxEdge(const ImageData &image, int maxEdge)
 {
     if (image.isNull() || maxEdge <= 0)
     {
