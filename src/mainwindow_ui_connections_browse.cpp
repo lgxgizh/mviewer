@@ -88,10 +88,7 @@ void MainWindow::connectNavigationSignals()
                 if (currentImagePath().isEmpty())
                     setWindowTitle(QString("%1 - MViewer").arg(QDir(path).dirName()));
                 scheduleReindex();
-                if (m_emptyFolderTimer)
-                    m_emptyFolderTimer->stop();
-                if (m_emptyFolderLabel)
-                    m_emptyFolderLabel->hide();
+                hideEmptyFolderHint();
                 updateEmptyState();
                 updateSelectionActions();
             });
@@ -120,17 +117,11 @@ void MainWindow::connectGallerySignals()
                 // Files hidden only by the type filter get the panel's own
                 // "N files hidden" hint instead of the generic empty card.
                 if (total > 0 || m_thumbnailPanel->typeHiddenCount() > 0)
-                {
-                    if (m_emptyFolderTimer)
-                        m_emptyFolderTimer->stop();
-                    if (m_emptyFolderLabel && m_emptyFolderLabel->isVisible())
-                        m_emptyFolderLabel->hide();
-                }
-                else if (m_emptyFolderTimer && m_emptyFolderLabel &&
-                         !m_emptyFolderLabel->isVisible())
-                {
+                    hideEmptyFolderHint();
+                else if (m_emptyFolderLabel && m_emptyFolderLabel->isVisible())
+                    updateEmptyFolderState();
+                else if (m_emptyFolderTimer && m_emptyFolderLabel)
                     m_emptyFolderTimer->start();
-                }
                 if (!m_autoSelectFirstPending || total <= 0 || !m_selection || !m_thumbnailPanel)
                     return;
                 // In split mode the merged current image can be the right pane.

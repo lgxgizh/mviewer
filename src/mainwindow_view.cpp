@@ -714,7 +714,7 @@ void MainWindow::handleViewerAndGalleryLayoutEvent(QObject *watched, QEvent *eve
         if (m_emptyState && !m_emptyState->isHidden())
             layoutEmptyState();
         if (m_emptyFolderLabel && m_emptyFolderLabel->isVisible())
-            m_emptyFolderLabel->setGeometry(m_thumbnailPanel->rect());
+            layoutEmptyFolderHint();
     }
 }
 
