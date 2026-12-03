@@ -370,6 +370,7 @@ void CompareWorkspace::rebuildCells()
     // single async batch (latest-wins generation). This is the one terminal
     // refresh for the rebuild state transition.
     refreshAllDiffOverlays();
+    refreshInspectPlaneUi();
     m_rebuildingCells = false;
 
     QTimer::singleShot(0, this, &CompareWorkspace::positionCellHists);

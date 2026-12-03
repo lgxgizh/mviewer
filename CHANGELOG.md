@@ -9,6 +9,10 @@
 - YUV plane inspect in core reads native planes (Y, U, V, chroma-only, and a 2x2 split) instead of reconstructing them from 8-bit RGB.
 - YuvSampleProbe keeps four unpacked frames in an LRU. CachedOrAsync fills a miss on the Analysis pool and can notify when the frame is stored. Rectangle samples and ROI statistics are available in memory or from that cache.
 - High-zoom pixel grid draws plain RAW DN and native YUV sample values when a screen pixel is at least 44 px (phase mark, and U/V or CFA labels from 64 px). A cache miss keeps the line grid and fills values after the background read. JPEG and PNG are unchanged.
+- Plain RAW and YUV files show an on-canvas inspect bar (RGB, mosaic or planes, Gr-Gb or chroma, 2x2, black subtract, linear, false color, pixel values, and the existing parameter dialog). JPEG and PNG hide it and do not open those payloads.
+- Compare shows one inspect-plane control when the set contains plain RAW or YUV and applies that plane to every matching pane. Ordinary panes stay on the RGB view.
+- Alt+0..7 (RAW) and Alt+0..5 (YUV) switch the inspect plane. Bare V toggles pixel values. Shift+0..6, Ctrl+Alt+V, and plain 1-8 are unchanged.
+- ROI statistics for plain RAW and YUV use the cached unpacked samples (phase means, Gr/Gb, or Y/Cb/Cr and limited-range share) instead of the 8-bit RGB preview.
 
 ### Changed
 

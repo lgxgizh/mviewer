@@ -9265,4 +9265,236 @@ to:
         <translation>预览不可用</translation>
     </message>
 </context>
+<context>
+    <name>RawInspectBar</name>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="151"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="49"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="72"/>
+        <source>RGB</source>
+        <translation>RGB</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="151"/>
+        <source>RGB (Alt+0)</source>
+        <translation>RGB（Alt+0）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="152"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="51"/>
+        <source>Mosaic</source>
+        <translation>马赛克</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="153"/>
+        <source>Mosaic (Alt+1)</source>
+        <translation>马赛克（Alt+1）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="154"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="53"/>
+        <source>R</source>
+        <translation>R</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="154"/>
+        <source>Red plane (Alt+2)</source>
+        <translation>红色平面（Alt+2）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="156"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="55"/>
+        <source>Gr</source>
+        <translation>Gr</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="156"/>
+        <source>Gr plane (Alt+3)</source>
+        <translation>Gr 平面（Alt+3）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="158"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="57"/>
+        <source>Gb</source>
+        <translation>Gb</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="158"/>
+        <source>Gb plane (Alt+4)</source>
+        <translation>Gb 平面（Alt+4）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="160"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="59"/>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="160"/>
+        <source>Blue plane (Alt+5)</source>
+        <translation>蓝色平面（Alt+5）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="161"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="61"/>
+        <source>Gr-Gb</source>
+        <translation>Gr-Gb</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="162"/>
+        <source>Gr-Gb difference (Alt+6)</source>
+        <translation>Gr-Gb 差值（Alt+6）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="163"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="64"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="83"/>
+        <source>2×2</source>
+        <translation>2×2</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="164"/>
+        <source>2×2 split (Alt+7 RAW, Alt+5 YUV)</source>
+        <translation>2×2 分屏（RAW Alt+7，YUV Alt+5）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="165"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="74"/>
+        <source>Y</source>
+        <translation>Y</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="165"/>
+        <source>Y plane (Alt+1)</source>
+        <translation>Y 平面（Alt+1）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="166"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="76"/>
+        <source>U</source>
+        <translation>U</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="166"/>
+        <source>U plane (Alt+2)</source>
+        <translation>U 平面（Alt+2）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="167"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="78"/>
+        <source>V</source>
+        <translation>V</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="167"/>
+        <source>V plane (Alt+3)</source>
+        <translation>V 平面（Alt+3）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="168"/>
+        <location filename="../src/compareworkspace_inspect.cpp" line="80"/>
+        <source>Chroma UV</source>
+        <translation>色度 UV</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="169"/>
+        <source>Chroma UV (Alt+4)</source>
+        <translation>色度 UV（Alt+4）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="184"/>
+        <source>Subtract black</source>
+        <translation>减黑电平</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="186"/>
+        <source>Subtract the sensor black level</source>
+        <translation>减去传感器黑电平</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="190"/>
+        <source>Linear</source>
+        <translation>线性</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="192"/>
+        <source>Linear: skip white balance and sRGB gamma</source>
+        <translation>线性：跳过白平衡和 sRGB 伽马</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="196"/>
+        <source>False color</source>
+        <translation>假彩色</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="198"/>
+        <source>False-color chroma</source>
+        <translation>色度假彩色</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="202"/>
+        <source>Pixel values</source>
+        <translation>像素值</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="204"/>
+        <source>Show pixel values (V)</source>
+        <translation>显示像素值（V）</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="208"/>
+        <source>Params…</source>
+        <translation>参数…</translation>
+    </message>
+    <message>
+        <location filename="../src/widgets/rawinspectbar.cpp" line="210"/>
+        <source>Edit RAW or YUV parameters</source>
+        <translation>编辑 RAW 或 YUV 参数</translation>
+    </message>
+    <message>
+        <location filename="../src/rawinspectformat.cpp" line="12"/>
+        <source>RAW ROI [%1,%2 %3x%4]: unavailable</source>
+        <translation>RAW 区域 [%1,%2 %3x%4]：不可用</translation>
+    </message>
+    <message>
+        <location filename="../src/rawinspectformat.cpp" line="21"/>
+        <source>YUV ROI [%1,%2 %3x%4]: unavailable</source>
+        <translation>YUV 区域 [%1,%2 %3x%4]：不可用</translation>
+    </message>
+    <message>
+        <location filename="../src/rawinspectformat.cpp" line="35"/>
+        <source>RAW ROI [%1,%2 %3x%4]: R %5 [%6-%7], Gr %8 [%9-%10], Gb %11 [%12-%13], B %14 [%15-%16], Gr/Gb %17</source>
+        <translation>RAW 区域 [%1,%2 %3x%4]：R %5 [%6-%7]，Gr %8 [%9-%10]，Gb %11 [%12-%13]，B %14 [%15-%16]，Gr/Gb %17</translation>
+    </message>
+    <message>
+        <location filename="../src/rawinspectformat.cpp" line="63"/>
+        <source>YUV ROI [%1,%2 %3x%4]: Y %5 [%6-%7], Cb %8 [%9-%10], Cr %11 [%12-%13], limited Y %14%%, chroma %15%%</source>
+        <translation>YUV 区域 [%1,%2 %3x%4]：Y %5 [%6-%7]，Cb %8 [%9-%10]，Cr %11 [%12-%13]，受限亮度 %14%%，色度 %15%%</translation>
+    </message>
+    <message>
+        <location filename="../src/compareworkspace_inspect.cpp" line="48"/>
+        <source>RAW RGB</source>
+        <translation>RAW RGB</translation>
+    </message>
+    <message>
+        <location filename="../src/compareworkspace_inspect.cpp" line="63"/>
+        <source>RAW 2×2</source>
+        <translation>RAW 2×2</translation>
+    </message>
+    <message>
+        <location filename="../src/compareworkspace_inspect.cpp" line="71"/>
+        <source>YUV RGB</source>
+        <translation>YUV RGB</translation>
+    </message>
+    <message>
+        <location filename="../src/compareworkspace_inspect.cpp" line="82"/>
+        <source>YUV 2×2</source>
+        <translation>YUV 2×2</translation>
+    </message>
+    <message>
+        <location filename="../src/compareworkspace_inspect.cpp" line="203"/>
+        <source>Switch the RAW or YUV inspect plane for every matching pane</source>
+        <translation>为每个匹配窗格切换 RAW 或 YUV 检查平面</translation>
+    </message>
+</context>
 </TS>

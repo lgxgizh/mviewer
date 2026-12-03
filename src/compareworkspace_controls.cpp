@@ -85,7 +85,7 @@ void CompareWorkspace::buildSyncControls()
     d->syncRotateChk = new QCheckBox(mviewer::cw::compareShortcutText("Alt+R"), this);
     d->syncRotateChk->setObjectName("syncRotateCheck");
     d->syncRotateChk->setToolTip(tr("When checked, rotation and flip are applied in sync to all "
-                                   "images being compared (Alt+R)"));
+                                    "images being compared (Alt+R)"));
     d->syncRotateChk->setChecked(m_syncRotate);
 
     auto applySync = [this](bool) { update(); };
@@ -118,7 +118,7 @@ void CompareWorkspace::buildModeControls(QHBoxLayout *modeLayout, QHBoxLayout *v
     d->uniformScaleChk = new QCheckBox(tr("Uniform Pixel Scale"), this);
     d->uniformScaleChk->setChecked(false);
     d->uniformScaleChk->setToolTip(tr("Show all panes at the same scale so images of different "
-                                     "resolutions stay 1:1 pixel-aligned"));
+                                      "resolutions stay 1:1 pixel-aligned"));
     connect(d->uniformScaleChk, &QCheckBox::toggled, this,
             [this](bool on)
             {
@@ -255,7 +255,7 @@ void CompareWorkspace::buildDiffControls(QHBoxLayout *toolLayout)
     d->diffOverlayChk->setChecked(false);
     d->diffOverlayChk->setEnabled(false);
     d->diffOverlayChk->setToolTip(tr("Explicitly overlay the difference heatmap; normal Compare "
-                                    "always shows the original image"));
+                                     "always shows the original image"));
     connect(d->diffOverlayChk, &QCheckBox::toggled, this,
             [this](bool on)
             {
@@ -329,7 +329,7 @@ void CompareWorkspace::buildPixelLinkControls(QHBoxLayout *toolLayout)
     d->pixelLinkChk->setObjectName("pixelLinkToggle");
     d->pixelLinkChk->setEnabled(false);
     d->pixelLinkChk->setToolTip(tr("When enabled, click an image to add markers showing each "
-                                  "image's RGB and the difference (L)"));
+                                   "image's RGB and the difference (L)"));
     connect(d->pixelLinkChk, &QCheckBox::toggled, this, &CompareWorkspace::onPixelLinkToggled);
     toolLayout->addWidget(d->pixelLinkChk);
     d->clearLinksBtn = new QPushButton(tr("Clear Markers"), this);
@@ -352,7 +352,7 @@ void CompareWorkspace::buildViewControls(QHBoxLayout *viewLayout)
     viewLayout->addWidget(layoutLabel);
     d->layoutCombo = new QComboBox(this);
     d->layoutCombo->addItems({tr("Auto"), tr("1 column"), tr("2 columns"), tr("3 columns"),
-                             tr("4 columns"), tr("1 row"), tr("Custom")});
+                              tr("4 columns"), tr("1 row"), tr("Custom")});
     d->layoutCombo->setCurrentIndex(0);
     connect(d->layoutCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             &CompareWorkspace::onLayoutChanged);
@@ -370,7 +370,7 @@ void CompareWorkspace::buildViewControls(QHBoxLayout *viewLayout)
     d->gridColsSpin->setEnabled(false);
     d->gridColsSpin->setObjectName("compareColumnsSpin");
     d->gridColsSpin->setToolTip(tr("Only set the column count; the row count is derived "
-                                  "automatically from the current image count"));
+                                   "automatically from the current image count"));
     connect(d->gridColsSpin, QOverload<int>::of(&QSpinBox::valueChanged), this,
             &CompareWorkspace::onCustomGridChanged);
     viewLayout->addWidget(d->gridColsSpin);
@@ -475,6 +475,7 @@ void CompareWorkspace::buildToolbarActions(QHBoxLayout *toolLayout)
     d->pixelGridChk->setToolTip(tr("Show pixel inspection grid when zoomed to 800% or above"));
     connect(d->pixelGridChk, &QCheckBox::toggled, this, &CompareWorkspace::setPixelGridEnabled);
     toolLayout->addWidget(d->pixelGridChk);
+    addInspectPlaneControl(toolLayout);
 
     d->channelCombo = new QComboBox(this);
     d->channelCombo->setObjectName("compareChannelCombo");
@@ -598,7 +599,7 @@ QWidget *CompareWorkspace::buildStatusStrip()
     d->autoAlignChk = new QCheckBox(tr("Align"), strip);
     d->autoAlignChk->setObjectName("autoAlignBeforeDiffToggle");
     d->autoAlignChk->setToolTip(tr("Before comparison, auto-align by integer-pixel translation to "
-                                  "remove shift error, then compute PSNR/SSIM"));
+                                   "remove shift error, then compute PSNR/SSIM"));
     m_autoAlignBeforeDiff = QSettings().value("autoAlignBeforeDiff", false).toBool();
     d->autoAlignChk->setChecked(m_autoAlignBeforeDiff);
     connect(d->autoAlignChk, &QCheckBox::toggled, this,
@@ -676,7 +677,7 @@ void CompareWorkspace::resetSuggestedThreshold()
         return;
     d->autoThresholdBtn->setEnabled(false);
     d->autoThresholdBtn->setToolTip(tr("Automatically compute the best separation threshold from "
-                                      "the difference distribution (Otsu)"));
+                                       "the difference distribution (Otsu)"));
 }
 
 void CompareWorkspace::noteSuggestedThreshold(bool hasSuggestion, int value)
@@ -692,8 +693,8 @@ void CompareWorkspace::noteSuggestedThreshold(bool hasSuggestion, int value)
     if (!d->autoThresholdBtn)
         return;
     d->autoThresholdBtn->setToolTip(tr("Automatically compute the best separation threshold from "
-                                      "the difference distribution (Otsu suggestion: %1)")
-                                       .arg(clamped));
+                                       "the difference distribution (Otsu suggestion: %1)")
+                                        .arg(clamped));
     const bool diffOn = d->diffOverlayChk && d->diffOverlayChk->isChecked();
     d->autoThresholdBtn->setEnabled(diffOn);
 }

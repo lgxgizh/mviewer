@@ -597,6 +597,22 @@ bool YuvSampleProbe::copyPlanes(const std::string &path, int64_t frameIndex, Sam
     }
 }
 
+CachedYuvFrame cachedYuvFrame(const std::string &path, int64_t frameIndex, SampleRead mode)
+{
+    CachedYuvFrame out;
+    try
+    {
+        if (!YuvSampleProbe::instance().copyPlanes(path, frameIndex, mode, out.format, out.planes))
+            return {};
+        out.valid = true;
+        return out;
+    }
+    catch (...)
+    {
+        return {};
+    }
+}
+
 YuvSamplePatch readCachedYuvRect(const std::string &path, int64_t frameIndex, int x0, int y0, int w,
                                  int h, SampleRead mode)
 {

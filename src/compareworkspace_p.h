@@ -26,8 +26,8 @@
 #include "compare_roi_controller.h"
 #include "compare_session_state.h"
 #include "compareworkspace.h"
-#include "compareworkspace_composite_gl.h"
 #include "compareworkspace_adjusted_export.h"
+#include "compareworkspace_composite_gl.h"
 #include "selectionmodel.h"
 #include "widgets/histogramwidget.h"
 #include "widgets/rawimageview.h"
@@ -70,6 +70,8 @@
 #include <QWheelEvent>
 #include <algorithm>
 #include <vector>
+
+struct CompareInspectChrome;
 
 // RGB materialization under Qt's ~256 MB limit (see setImages probe).
 constexpr qint64 kCompareAnalysisFeasiblePixels = 60 * 1000 * 1000; // 60 MP
@@ -184,4 +186,7 @@ struct CompareWorkspace::Private
     QCheckBox *autoAlignChk = nullptr;
     QLabel *compareStatusLabel = nullptr;
     QDialog *shortcutHelpDialog = nullptr;
+    std::unique_ptr<CompareInspectChrome> inspect;
+    Private();
+    ~Private();
 };

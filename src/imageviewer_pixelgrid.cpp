@@ -18,6 +18,7 @@ void ImageViewer::setShowPixelValues(bool on)
     if (m_showPixelValues == on)
         return;
     m_showPixelValues = on;
+    syncRawInspectPixelValues();
     update();
 }
 

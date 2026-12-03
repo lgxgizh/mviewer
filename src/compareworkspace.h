@@ -87,6 +87,9 @@ class CompareWorkspace : public QWidget
     bool autoAlignBeforeDiff() const;
     void setPixelGridEnabled(bool on);
     bool isPixelGridEnabled() const;
+    // kind is PixelGridInspectKind. Applies one plane to every matching pane.
+    void setInspectPlane(int kind, int mode);
+    int inspectPlaneMode(int kind) const;
     // The default frame/page is zero. A caller restoring a persisted compare
     // session may provide one explicit frame index per pane.
     void setImages(const QStringList &paths);
@@ -224,6 +227,16 @@ class CompareWorkspace : public QWidget
     void buildPixelLinkControls(QHBoxLayout *toolLayout);
     void buildViewControls(QHBoxLayout *viewLayout);
     void buildToolbarActions(QHBoxLayout *toolLayout);
+    void addInspectPlaneControl(QHBoxLayout *toolLayout);
+    void refreshInspectPlaneUi();
+    bool handleInspectCompareKey(QKeyEvent *event);
+    void retryInspectAfterFill();
+    void armInspectFillHooks();
+    void scheduleInspectPaneRenders();
+    void fillInspectPanes(bool resetRaster);
+    void applyInspectPixelValues();
+    void applyInspectPaneRaster(int index, std::uint64_t generation, const QString &path,
+                                const QImage &image, int sourceW, int sourceH);
     void addFitWindowButton(QHBoxLayout *toolLayout);
     void addSnapshotButton(QHBoxLayout *toolLayout);
     QPixmap grabComparisonView();

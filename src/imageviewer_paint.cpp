@@ -95,7 +95,13 @@ void ImageViewer::paintEvent(QPaintEvent *event)
     // display raster (viewport LOD / visible region), never through a full
     // resolution frame. The raster is already near the screen density, so
     // this paint is cheap (no full-frame scaling on the UI thread).
-    if (m_lodMode && !m_raster.image.isNull())
+    // A non-default RAW/YUV plane replaces that image with a full-canvas
+    // inspect raster. Zoom, pan, and ROI stay on the source coordinates.
+    if (paintRawInspectRaster(painter))
+    {
+        // Inspect raster painted. Skip the LOD / tile image.
+    }
+    else if (m_lodMode && !m_raster.image.isNull())
     {
         refitFittedViewIfStale();
         m_view.screenW = width();
