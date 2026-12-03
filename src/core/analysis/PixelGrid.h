@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <string>
 #include <vector>
 
 namespace mviewer
@@ -77,6 +78,13 @@ inline int pixelGridRawShownCode(int dn, int blackLevel, bool subtractBlackLevel
 inline bool pixelGridRawSaturated(int dn, int whiteLevel)
 {
     return whiteLevel > 0 && dn >= whiteLevel;
+}
+
+// YUV on-canvas sample text. `channel` is a lowercase letter ('y', 'u', 'v')
+// written immediately before the decimal code, with no space ("y84", "u128").
+inline std::string formatPixelGridChannelValue(char channel, int value)
+{
+    return std::string(1, channel) + std::to_string(value);
 }
 
 // Chroma shared by neighbouring luma samples. S444 is one sample per pixel

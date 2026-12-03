@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <string>
 
 namespace mviewer::ui
 {
@@ -233,21 +234,24 @@ void drawYuvCell(QPainter &painter, const mviewer::PixelGridCell &cell,
                     patchCode(patch.cr, patch.x0, patch.y0, patch.width, patch.height, cell.srcX,
                               cell.srcY, cr);
     painter.setPen(inkFor(luma, false));
+    const std::string yText = mviewer::formatPixelGridChannelValue('y', static_cast<int>(yCode));
     if (!uv)
     {
         painter.setFont(valueFont);
-        painter.drawText(rect, Qt::AlignCenter, QString::number(yCode));
+        painter.drawText(rect, Qt::AlignCenter, QString::fromLatin1(yText.c_str()));
         return;
     }
     painter.setFont(valueFont);
     QRectF yBox = rect;
     yBox.setHeight(rect.height() * 0.62);
-    painter.drawText(yBox, Qt::AlignCenter, QString::number(yCode));
+    painter.drawText(yBox, Qt::AlignCenter, QString::fromLatin1(yText.c_str()));
     painter.setFont(labelFont);
     QRectF uvBox = rect;
     uvBox.setTop(rect.top() + rect.height() * 0.48);
-    painter.drawText(uvBox, Qt::AlignCenter,
-                     QString::number(cb) + QStringLiteral(",") + QString::number(cr));
+    const std::string uvText = mviewer::formatPixelGridChannelValue('u', static_cast<int>(cb)) +
+                               "," +
+                               mviewer::formatPixelGridChannelValue('v', static_cast<int>(cr));
+    painter.drawText(uvBox, Qt::AlignCenter, QString::fromLatin1(uvText.c_str()));
 }
 
 void drawChromaBorders(QPainter &painter, const PixelGridValueContext &context,
