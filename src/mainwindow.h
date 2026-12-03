@@ -361,6 +361,10 @@ class MainWindow : public QMainWindow
     void layoutEmptyState();
     // Shows/hides the gallery empty-folder hint (directory open, no images).
     void updateEmptyFolderState();
+    void hideEmptyFolderHint();
+    void layoutEmptyFolderHint();
+    // Filename search, camera, lens, ISO, subfolders, metadata, or recently viewed.
+    bool hasActiveTransientFilters() const;
     // Toggles fullscreen on the image viewer when it is visible, else on the
     // main window itself. Shared by the F command, F11 and the View menu.
     void toggleFullscreen();

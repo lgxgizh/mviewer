@@ -906,6 +906,11 @@ void workflow1_browse(const QString &dirPath, const QStringList &paths)
 
     // Empty-folder feedback: a directory without image files must show the
     // no-images hint, and it must disappear once a real folder is opened.
+    // Clear Filters is only for a transient filter that produced zero rows.
+    auto *emptyFolderClear =
+        w.findChild<QPushButton *>(QStringLiteral("emptyFolderClearFiltersButton"));
+    CHECK(emptyFolderClear != nullptr,
+          "empty-folder clear-filters button has a stable object name");
     const QString emptyDir = sourceDir.filePath(QStringLiteral("wf_empty"));
     QDir().mkpath(emptyDir);
     directoryTree->navigateTo(emptyDir, true);
@@ -914,10 +919,42 @@ void workflow1_browse(const QString &dirPath, const QStringList &paths)
     while ((!emptyFolder || !emptyFolder->isVisible()) && emptyDirTimer.elapsed() < 5000)
         pump(25);
     CHECK(emptyFolder && emptyFolder->isVisible(), "empty folder shows the no-images hint");
+    CHECK(emptyFolderClear && !emptyFolderClear->isVisible(),
+          "empty folder without transient filters hides Clear Filters");
     directoryTree->navigateTo(dirPath, true);
     pump(300);
     CHECK(emptyFolder && !emptyFolder->isVisible(),
           "no-images hint hides once a folder with images is opened");
+    CHECK(emptyFolderClear && !emptyFolderClear->isVisible(),
+          "Clear Filters hides once a folder with images is opened");
+
+    // A filename that matches nothing is a transient filter: both overlays
+    // appear, then both leave when the box is cleared. Stay on dirPath.
+    CHECK(gallerySearchEdit != nullptr,
+          "gallery search box is available for the empty-filter case");
+    if (gallerySearchEdit)
+    {
+        gallerySearchEdit->setText(QStringLiteral("___no_such_file_zzz___"));
+        QElapsedTimer filteredEmptyTimer;
+        filteredEmptyTimer.start();
+        while (filteredEmptyTimer.elapsed() < 5000 &&
+               !(emptyFolder && emptyFolder->isVisible() && emptyFolderClear &&
+                 emptyFolderClear->isVisible()))
+            pump(25);
+        CHECK(emptyFolder && emptyFolder->isVisible() && emptyFolderClear &&
+                  emptyFolderClear->isVisible(),
+              "a zero-result filename filter shows the hint and Clear Filters");
+        gallerySearchEdit->clear();
+        QElapsedTimer filteredClearTimer;
+        filteredClearTimer.start();
+        while (filteredClearTimer.elapsed() < 5000 &&
+               !(emptyFolder && !emptyFolder->isVisible() && emptyFolderClear &&
+                 !emptyFolderClear->isVisible()))
+            pump(25);
+        CHECK(emptyFolder && !emptyFolder->isVisible() && emptyFolderClear &&
+                  !emptyFolderClear->isVisible(),
+              "clearing the filename filter hides the hint and Clear Filters");
+    }
 
     // The F1 cheat sheet must stay in sync with the registered keyboard
     // commands (regression: Ctrl+F directory filter and F1 help were

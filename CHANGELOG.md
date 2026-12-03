@@ -6,6 +6,10 @@
 
 - The high-zoom YUV pixel-grid overlay labels sample values as `y84` (and `u…`, `v…` when the cell is large enough) instead of a bare integer.
 
+### Fixed
+
+- The centered Clear Filters button no longer stays over the gallery after thumbnails arrive or after leaving an empty folder. It is shown only when a transient filter (search, camera, lens, ISO, subfolders, metadata, or recently viewed) leaves the open folder with nothing to display.
+
 ## [1.0.240] - 2026-12-03
 
 ### Added
