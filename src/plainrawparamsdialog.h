@@ -1,7 +1,6 @@
 #pragma once
 
 #include "core/image/rawplain/PlainRawFormat.h"
-#include "widgets/paramspreview.h"
 
 #include <QDialog>
 #include <QString>
@@ -9,10 +8,19 @@
 #include <cstdint>
 #include <vector>
 
+class QBoxLayout;
 class QDialogButtonBox;
+class QEvent;
 class QLabel;
 class QListWidget;
+class QListWidgetItem;
+class QResizeEvent;
 class PlainRawParamsEditor;
+
+namespace mviewer::ui
+{
+class RawParamsPreviewWidget;
+}
 
 // ADR 033 / ADR 034: per-file RAW or Gray Parameters dialog. OK applies a
 // session-only override for the file; "Use Defaults" drops the override.
@@ -37,7 +45,8 @@ class PlainRawParamsDialog : public QDialog
     // 25165824 bytes (match)"; names the mismatch when the size differs.
     QString summaryText() const;
     // Combinations from guessFromFileSize(params(), fileSize, kind) that match
-    // the file size; double-clicking one applies it.
+    // the file size. A click applies one; a double-click applies it and accepts
+    // the dialog when that size fits.
     int guessCount() const;
     void applyGuess(int index);
     PlainRawParamsEditor *editor() const
@@ -45,27 +54,38 @@ class PlainRawParamsDialog : public QDialog
         return m_editor;
     }
 
+  protected:
+    void resizeEvent(QResizeEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
   private slots:
     void updateSummary();
     void useDefaults();
     void schedulePreview();
+    void onGuessClicked(QListWidgetItem *item);
+    void onGuessDoubleClicked(QListWidgetItem *item);
 
   private:
     bool largerSizeConfirmed() const;
+    void syncPreviewLayout();
+    void applyPreviewParams(const mviewer::core::rawplain::Params &params);
 
     int64_t m_fileSize = 0;
     mviewer::core::rawplain::DumpKind m_kind = mviewer::core::rawplain::DumpKind::Sensor;
     bool m_reset = false;
     bool m_sizeTrusted = true;
     bool m_sizeEdited = false;
+    // A click applies immediately. The following double-click only confirms;
+    // the list row may already have been rebuilt.
+    bool m_guessClickApplied = false;
     std::vector<mviewer::core::rawplain::Params> m_guesses;
     PlainRawParamsEditor *m_editor = nullptr;
     QLabel *m_summary = nullptr;
-    QLabel *m_preview = nullptr;
+    mviewer::ui::RawParamsPreviewWidget *m_preview = nullptr;
     QString m_sourcePath;
-    mviewer::ui::ParamsPreview m_previewJob;
     QListWidget *m_guessList = nullptr;
     QDialogButtonBox *m_buttons = nullptr;
+    QBoxLayout *m_columns = nullptr;
 };
 
 // Resolves the file (resolvePlainRawFile). With no override and a known

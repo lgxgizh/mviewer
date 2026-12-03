@@ -560,6 +560,23 @@ target_include_directories(yuv_params_dialog_tests PRIVATE ${CMAKE_CURRENT_SOURC
 add_test(NAME yuv_params_dialog_tests COMMAND yuv_params_dialog_tests)
 set_tests_properties(yuv_params_dialog_tests PROPERTIES RUN_SERIAL TRUE TIMEOUT 20)
 
+# Live RAW/YUV parameter preview: debounce, stale-result drop, destroy mid-decode.
+add_executable(rawparams_preview_tests
+    ${CMAKE_SOURCE_DIR}/tests/test_rawparams_preview.cpp
+)
+target_link_libraries(rawparams_preview_tests
+    PRIVATE
+        Qt6::Widgets
+        Qt6::Gui
+        Qt6::Core
+        mviewer_core
+        mviewer_ui
+)
+target_compile_features(rawparams_preview_tests PRIVATE cxx_std_20)
+target_include_directories(rawparams_preview_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME rawparams_preview_tests COMMAND rawparams_preview_tests)
+set_tests_properties(rawparams_preview_tests PROPERTIES RUN_SERIAL TRUE TIMEOUT 30)
+
 # Wheel / trackpad zoom factor helper (header-only).
 add_executable(wheel_zoom_tests
     ${CMAKE_SOURCE_DIR}/tests/test_wheel_zoom.cpp

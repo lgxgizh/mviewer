@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- RAW and YUV parameter dialogs show a 280×260 live thumbnail preview (Fit / 1:1 center, RAW CFA cycle, YUV UV/VU swap and frame 0/mid/last) with 100 ms debounce and off-thread decode, so parameter mistakes are visible before OK.
+
+### Changed
+
+- Double-clicking a size that matches the file in the plain RAW parameter dialog applies it and confirms; a single click still applies the size into the editor and refreshes the preview.
+
 ## [1.0.239] - 2026-12-01
 
 ### Fixed

@@ -423,6 +423,8 @@ add_library(mviewer_ui STATIC
     widgets/displayadjustpanel.cpp
     widgets/displayadjustcontroller.cpp
     widgets/paramspreview.cpp
+    widgets/rawparamspreview.cpp
+    widgets/rawparamspreview_decode.cpp
     widgets/blindtestdialog.cpp
     widgets/pythonscriptdialog.cpp
     pluginsettings.cpp

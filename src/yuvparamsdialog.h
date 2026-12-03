@@ -1,7 +1,6 @@
 #pragma once
 
 #include "core/image/yuv/YuvFormat.h"
-#include "widgets/paramspreview.h"
 
 #include <QDialog>
 #include <QString>
@@ -10,12 +9,19 @@
 #include <utility>
 #include <vector>
 
+class QBoxLayout;
 class QComboBox;
 class QDialogButtonBox;
 class QFormLayout;
 class QLabel;
+class QResizeEvent;
 class QSpinBox;
 class YuvPixFmtPicker;
+
+namespace mviewer::ui
+{
+class RawParamsPreviewWidget;
+}
 
 class YuvParamsDialog : public QDialog
 {
@@ -42,6 +48,9 @@ class YuvParamsDialog : public QDialog
         return m_picker;
     }
 
+  protected:
+    void resizeEvent(QResizeEvent *event) override;
+
   private slots:
     void updateSummary();
     void applySizePreset(int index);
@@ -51,9 +60,11 @@ class YuvParamsDialog : public QDialog
     void schedulePreview();
 
   private:
-    void addFields(QFormLayout *form, const std::vector<std::pair<int, int>> &sizeCandidates,
-                   bool hasSaved);
+    void addFields(QFormLayout *form, const std::vector<std::pair<int, int>> &sizeCandidates);
     void wireSignals();
+    void syncPreviewLayout();
+    void applyPreviewFormat(const mviewer::core::yuv::Format &format);
+
     mviewer::core::yuv::Format m_initial;
     int64_t m_fileSize = 0;
     bool m_reset = false;
@@ -65,10 +76,10 @@ class YuvParamsDialog : public QDialog
     QComboBox *m_chroma = nullptr;
     QComboBox *m_range = nullptr;
     QLabel *m_summary = nullptr;
-    QLabel *m_preview = nullptr;
+    mviewer::ui::RawParamsPreviewWidget *m_preview = nullptr;
     QString m_sourcePath;
-    mviewer::ui::ParamsPreview m_previewJob;
     QDialogButtonBox *m_buttons = nullptr;
+    QBoxLayout *m_columns = nullptr;
 };
 
 // Opens the file with openYuvFile(utf8 path). Not openable -> QMessageBox::warning, return false.

@@ -1,20 +1,22 @@
 #include "plainrawparamsdialog.h"
-#include "core/image/QtConvert.h"
-#include "core/image/rawplain/PlainRawRender.h"
 
 #include "core/image/rawplain/PlainRawFile.h"
 #include "plainrawparamseditor.h"
+#include "widgets/rawparamspreview.h"
 
+#include <QBoxLayout>
 #include <QCoreApplication>
 #include <QDialogButtonBox>
+#include <QEvent>
 #include <QFileInfo>
-#include <QFrame>
 #include <QGroupBox>
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QVBoxLayout>
+#include <QWidget>
 
 #include <cstddef>
 #include <cstdint>
@@ -64,6 +66,9 @@ QString bytesText(int64_t value)
     return QString::number(static_cast<qlonglong>(value));
 }
 
+// Wide enough for the form beside a 280px preview. Narrower windows stack.
+constexpr int kSideBySideMinWidth = 700;
+
 } // namespace
 
 QString plainRawPackingLabel(Packing packing)
@@ -99,39 +104,49 @@ PlainRawParamsDialog::PlainRawParamsDialog(const QString &fileName, int64_t file
     {
         setWindowTitle(tr("RAW Parameters - %1").arg(fileName));
     }
-    auto *layout = new QVBoxLayout(this);
+    setMinimumWidth(400);
+    auto *root = new QVBoxLayout(this);
+    m_columns = new QBoxLayout(QBoxLayout::LeftToRight);
+    m_columns->setContentsMargins(0, 0, 0, 0);
+
+    auto *form = new QWidget(this);
+    auto *formLayout = new QVBoxLayout(form);
+    formLayout->setContentsMargins(0, 0, 0, 0);
     QString intro = tr("Plain sensor dump: set how the bytes are stored.");
     if (kind == DumpKind::Gray)
     {
         intro = tr("Headerless grayscale: set how the bytes are stored.");
     }
-    layout->addWidget(new QLabel(intro, this));
+    formLayout->addWidget(new QLabel(intro, form));
 
-    m_editor = new PlainRawParamsEditor(PlainRawParamsEditor::Mode::File, this, kind);
+    m_editor = new PlainRawParamsEditor(PlainRawParamsEditor::Mode::File, form, kind);
     m_editor->setParams(initial);
-    layout->addWidget(m_editor);
+    formLayout->addWidget(m_editor);
 
-    m_summary = new QLabel(this);
+    m_summary = new QLabel(form);
     m_summary->setWordWrap(true);
     m_summary->setObjectName(QStringLiteral("plainRawSummary"));
-    layout->addWidget(m_summary);
+    formLayout->addWidget(m_summary);
 
-    m_preview = new QLabel(this);
-    m_preview->setObjectName(QStringLiteral("plainRawParamsPreview"));
-    m_preview->setFrameShape(QFrame::StyledPanel);
-    m_previewJob.attach(m_preview);
-    layout->addWidget(m_preview);
-
-    auto *group = new QGroupBox(tr("Sizes that match this file"), this);
+    auto *group = new QGroupBox(tr("Sizes that match this file"), form);
     auto *groupLayout = new QVBoxLayout(group);
     m_guessList = new QListWidget(group);
     m_guessList->setObjectName(QStringLiteral("plainRawGuesses"));
+    m_guessList->viewport()->installEventFilter(this);
     groupLayout->addWidget(m_guessList);
-    auto *guessHint = new QLabel(tr("Click a size to apply it."), group);
+    auto *guessHint = new QLabel(
+        tr("Click a size to apply it and refresh the preview. Double-click to confirm."), group);
     guessHint->setObjectName(QStringLiteral("plainRawGuessHint"));
     guessHint->setWordWrap(true);
     groupLayout->addWidget(guessHint);
-    layout->addWidget(group);
+    formLayout->addWidget(group);
+    formLayout->addStretch(1);
+
+    m_preview = new mviewer::ui::RawParamsPreviewWidget(
+        mviewer::ui::RawParamsPreviewWidget::Kind::PlainRaw, this);
+    m_columns->addWidget(form, 1);
+    m_columns->addWidget(m_preview, 0);
+    root->addLayout(m_columns, 1);
 
     m_buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
     connect(m_buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
@@ -140,19 +155,19 @@ PlainRawParamsDialog::PlainRawParamsDialog(const QString &fileName, int64_t file
         m_buttons->addButton(tr("Use Defaults"), QDialogButtonBox::ResetRole);
     useDefaultsButton->setEnabled(hasOverride);
     connect(useDefaultsButton, &QPushButton::clicked, this, &PlainRawParamsDialog::useDefaults);
-    layout->addWidget(m_buttons);
+    root->addWidget(m_buttons);
 
     connect(m_editor, &PlainRawParamsEditor::sizeEdited, this, [this]() { m_sizeEdited = true; });
     connect(m_editor, &PlainRawParamsEditor::paramsChanged, this,
             &PlainRawParamsDialog::updateSummary);
-    auto applyGuessRow = [this](QListWidgetItem *item)
-    {
-        if (item)
-            applyGuess(m_guessList->row(item));
-    };
-    connect(m_guessList, &QListWidget::itemClicked, this, applyGuessRow);
-    connect(m_guessList, &QListWidget::itemDoubleClicked, this, applyGuessRow);
+    connect(m_guessList, &QListWidget::itemClicked, this, &PlainRawParamsDialog::onGuessClicked);
+    connect(m_guessList, &QListWidget::itemDoubleClicked, this,
+            &PlainRawParamsDialog::onGuessDoubleClicked);
+    connect(m_preview, &mviewer::ui::RawParamsPreviewWidget::rawParamsEdited, this,
+            &PlainRawParamsDialog::applyPreviewParams);
     updateSummary();
+    resize(740, sizeHint().height());
+    syncPreviewLayout();
 }
 
 Params PlainRawParamsDialog::params() const
@@ -305,43 +320,88 @@ void PlainRawParamsDialog::setSourcePath(const QString &path)
 
 void PlainRawParamsDialog::schedulePreview()
 {
-    if (!m_preview)
-        return;
-    if (m_sourcePath.isEmpty())
+    if (m_preview == nullptr)
     {
-        m_previewJob.setPlaceholder(
-            tr("Preview is available when this dialog is opened from a file."));
         return;
     }
-    if (!canAccept())
+    m_preview->setFileSize(m_fileSize);
+    m_preview->setRawParams(params(), m_kind);
+    m_preview->setSourcePath(m_sourcePath);
+}
+
+void PlainRawParamsDialog::onGuessClicked(QListWidgetItem *item)
+{
+    if (item == nullptr || m_guessList == nullptr)
     {
-        m_previewJob.setPlaceholder(tr("Preview unavailable"));
         return;
     }
-    const QString path = m_sourcePath;
-    const Params current = params();
-    const int64_t fileSize = m_fileSize;
-    const auto kind = m_kind;
-    const QString fileName = QFileInfo(path).fileName();
-    m_previewJob.request(
-        [path, current, fileSize, kind, fileName]()
+    applyGuess(m_guessList->row(item));
+    m_guessClickApplied = true;
+}
+
+void PlainRawParamsDialog::onGuessDoubleClicked(QListWidgetItem *item)
+{
+    if (!m_guessClickApplied && item != nullptr && m_guessList != nullptr)
+    {
+        const int row = m_guessList->row(item);
+        if (row >= 0)
         {
-            mviewer::core::rawplain::PlainRawFileInfo info;
-            info.resolved = mviewer::core::rawplain::resolveForFile(current, fileName.toStdString(),
-                                                                    fileSize, kind);
-            info.fileSize = fileSize;
-            if (!info.resolved.known)
-                return QImage();
-            std::vector<std::uint16_t> samples;
-            if (!mviewer::core::rawplain::readPlainRawSamples(path.toStdString(), info, samples,
-                                                              nullptr))
-                return QImage();
-            const ImageData image =
-                mviewer::core::rawplain::renderPlainRaw(info.resolved.params, samples, 160);
-            if (image.isNull())
-                return QImage();
-            return mvcore::toQImageFast(image).copy();
-        });
+            applyGuess(row);
+        }
+    }
+    m_guessClickApplied = false;
+    if (canAccept())
+    {
+        accept();
+    }
+}
+
+bool PlainRawParamsDialog::eventFilter(QObject *watched, QEvent *event)
+{
+    if (m_guessList != nullptr && watched == m_guessList->viewport() &&
+        event->type() == QEvent::MouseButtonDblClick && m_guessClickApplied)
+    {
+        // The click already applied this row and rebuilt the list, so the
+        // double-click must confirm that size instead of the row now under
+        // the cursor.
+        m_guessClickApplied = false;
+        if (canAccept())
+        {
+            accept();
+        }
+        return true;
+    }
+    return QDialog::eventFilter(watched, event);
+}
+
+void PlainRawParamsDialog::applyPreviewParams(const Params &edited)
+{
+    if (m_editor == nullptr || m_editor->params() == edited)
+    {
+        return;
+    }
+    m_editor->setParams(edited);
+    updateSummary();
+}
+
+void PlainRawParamsDialog::syncPreviewLayout()
+{
+    if (m_columns == nullptr || width() < 2)
+    {
+        return;
+    }
+    const auto direction =
+        width() < kSideBySideMinWidth ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
+    if (m_columns->direction() != direction)
+    {
+        m_columns->setDirection(direction);
+    }
+}
+
+void PlainRawParamsDialog::resizeEvent(QResizeEvent *event)
+{
+    QDialog::resizeEvent(event);
+    syncPreviewLayout();
 }
 
 void PlainRawParamsDialog::useDefaults()

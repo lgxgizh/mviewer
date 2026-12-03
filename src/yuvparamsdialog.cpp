@@ -1,23 +1,25 @@
 #include "yuvparamsdialog.h"
-#include "core/image/QtConvert.h"
 
 #include "core/image/yuv/YuvFile.h"
 #include "core/image/yuv/YuvSource.h"
+#include "widgets/rawparamspreview.h"
 #include "yuvparamsettings.h"
 #include "yuvpixfmtpicker.h"
 
+#include <QBoxLayout>
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDialogButtonBox>
 #include <QFileInfo>
 #include <QFormLayout>
-#include <QFrame>
 #include <QGroupBox>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QSpinBox>
 #include <QVBoxLayout>
+#include <QWidget>
 
 #include <cstdint>
 #include <optional>
@@ -47,6 +49,18 @@ void selectChromaUpsample(QComboBox *box)
     box->setCurrentIndex(index);
 }
 
+// Wide enough for the form beside a 280px preview. Narrower windows stack.
+constexpr int kSideBySideMinWidth = 700;
+
+mviewer::core::yuv::ChromaUpsample chromaSelection(const QComboBox *box)
+{
+    if (box != nullptr && box->currentIndex() == 1)
+    {
+        return mviewer::core::yuv::ChromaUpsample::Nearest;
+    }
+    return mviewer::core::yuv::ChromaUpsample::Bilinear;
+}
+
 } // namespace
 
 YuvParamsDialog::YuvParamsDialog(const QString &fileName, int64_t fileSize,
@@ -56,16 +70,43 @@ YuvParamsDialog::YuvParamsDialog(const QString &fileName, int64_t fileSize,
     : QDialog(parent), m_initial(initial), m_fileSize(fileSize)
 {
     setWindowTitle(tr("YUV Parameters - %1").arg(fileName));
-    auto *form = new QFormLayout;
-    addFields(form, sizeCandidates, hasSaved);
+    setMinimumWidth(400);
+
+    auto *root = new QVBoxLayout(this);
+    m_columns = new QBoxLayout(QBoxLayout::LeftToRight);
+    m_columns->setContentsMargins(0, 0, 0, 0);
+
+    auto *formHost = new QWidget(this);
+    auto *form = new QFormLayout(formHost);
+    form->setContentsMargins(0, 0, 0, 0);
+    addFields(form, sizeCandidates);
+
+    m_preview = new mviewer::ui::RawParamsPreviewWidget(
+        mviewer::ui::RawParamsPreviewWidget::Kind::Yuv, this);
+    m_columns->addWidget(formHost, 1);
+    m_columns->addWidget(m_preview, 0);
+    root->addLayout(m_columns, 1);
+
+    m_buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    connect(m_buttons, &QDialogButtonBox::accepted, this, &YuvParamsDialog::acceptWithChroma);
+    connect(m_buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    if (hasSaved)
+    {
+        QPushButton *forget = m_buttons->addButton(tr("Forget Saved"), QDialogButtonBox::ResetRole);
+        connect(forget, &QPushButton::clicked, this, &YuvParamsDialog::forgetSaved);
+    }
+    root->addWidget(m_buttons);
+
     wireSignals();
-    setLayout(form);
+    connect(m_preview, &mviewer::ui::RawParamsPreviewWidget::yuvFormatEdited, this,
+            &YuvParamsDialog::applyPreviewFormat);
     updateSummary();
+    resize(740, sizeHint().height());
+    syncPreviewLayout();
 }
 
 void YuvParamsDialog::addFields(QFormLayout *form,
-                                const std::vector<std::pair<int, int>> &sizeCandidates,
-                                bool hasSaved)
+                                const std::vector<std::pair<int, int>> &sizeCandidates)
 {
     if (!sizeCandidates.empty())
     {
@@ -116,22 +157,6 @@ void YuvParamsDialog::addFields(QFormLayout *form,
     m_summary = new QLabel(this);
     m_summary->setWordWrap(true);
     form->addRow(m_summary);
-
-    m_preview = new QLabel(this);
-    m_preview->setObjectName(QStringLiteral("yuvParamsPreview"));
-    m_preview->setFrameShape(QFrame::StyledPanel);
-    m_previewJob.attach(m_preview);
-    form->addRow(tr("Preview:"), m_preview);
-
-    m_buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-    connect(m_buttons, &QDialogButtonBox::accepted, this, &YuvParamsDialog::acceptWithChroma);
-    connect(m_buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    if (hasSaved)
-    {
-        QPushButton *forget = m_buttons->addButton(tr("Forget Saved"), QDialogButtonBox::ResetRole);
-        connect(forget, &QPushButton::clicked, this, &YuvParamsDialog::forgetSaved);
-    }
-    form->addRow(m_buttons);
 }
 
 void YuvParamsDialog::wireSignals()
@@ -263,47 +288,46 @@ void YuvParamsDialog::setSourcePath(const QString &path)
 
 void YuvParamsDialog::schedulePreview()
 {
-    if (!m_preview)
-        return;
-    if (m_sourcePath.isEmpty())
+    if (m_preview == nullptr)
     {
-        m_previewJob.setPlaceholder(
-            tr("Preview is available when this dialog is opened from a file."));
         return;
     }
-    if (!canAccept())
+    // Chroma is a dialog selection until Accept. Do not write QSettings here.
+    m_preview->setFileSize(m_fileSize);
+    m_preview->setYuvFormat(format(), chromaSelection(m_chroma));
+    m_preview->setSourcePath(m_sourcePath);
+}
+
+void YuvParamsDialog::applyPreviewFormat(const mviewer::core::yuv::Format &edited)
+{
+    if (m_picker == nullptr || format() == edited)
     {
-        m_previewJob.setPlaceholder(tr("Preview unavailable"));
         return;
     }
-    const QString path = m_sourcePath;
-    const mviewer::core::yuv::Format fmt = format();
-    const int64_t fileSize = m_fileSize;
-    const auto up = (m_chroma && m_chroma->currentIndex() == 1)
-                        ? mviewer::core::yuv::ChromaUpsample::Nearest
-                        : mviewer::core::yuv::ChromaUpsample::Bilinear;
-    m_previewJob.request(
-        [path, fmt, fileSize, up]()
-        {
-            const auto layout = mviewer::core::yuv::computeFrameLayout(fmt);
-            if (!layout)
-                return QImage();
-            mviewer::core::yuv::YuvSourceInfo info;
-            info.known = true;
-            info.format = fmt;
-            info.frameBytes = layout->frameBytes;
-            const auto count =
-                mviewer::core::yuv::computeFrameCount(fileSize, 0, 0, layout->frameBytes);
-            info.frameCount = count.frames;
-            info.trailingBytes = count.trailingBytes;
-            auto read = mviewer::core::yuv::openYuvReader(path.toStdString());
-            if (!read)
-                return QImage();
-            const ImageData image = mviewer::core::yuv::readYuvFrameImage(info, 0, read, 160, up);
-            if (image.isNull())
-                return QImage();
-            return mvcore::toQImageFast(image).copy();
-        });
+    if (m_picker->setFormat(edited))
+    {
+        updateSummary();
+    }
+}
+
+void YuvParamsDialog::syncPreviewLayout()
+{
+    if (m_columns == nullptr || width() < 2)
+    {
+        return;
+    }
+    const auto direction =
+        width() < kSideBySideMinWidth ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
+    if (m_columns->direction() != direction)
+    {
+        m_columns->setDirection(direction);
+    }
+}
+
+void YuvParamsDialog::resizeEvent(QResizeEvent *event)
+{
+    QDialog::resizeEvent(event);
+    syncPreviewLayout();
 }
 
 void YuvParamsDialog::applySizePreset(int index)

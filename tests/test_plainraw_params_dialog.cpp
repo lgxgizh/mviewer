@@ -11,6 +11,8 @@
 #include "core/image/rawplain/PlainRawFile.h"
 #include "core/image/rawplain/PlainRawFormat.h"
 
+#include "widgets/rawparamspreview.h"
+
 #include <QAction>
 #include <QApplication>
 #include <QComboBox>
@@ -23,6 +25,8 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QImage>
+#include <QLabel>
+#include <QListWidget>
 #include <QPixmap>
 #include <QPushButton>
 #include <QSettings>
@@ -30,6 +34,7 @@
 #include <QStandardPaths>
 #include <QString>
 #include <QTimer>
+#include <QToolButton>
 
 #include <cstdint>
 #include <cstdio>
@@ -575,6 +580,92 @@ void testDefaultsRefreshThumbnails()
     mviewer::core::rawplain::PlainRawParamStore::instance().clearAll();
 }
 
+Params packedUndersize()
+{
+    Params initial;
+    initial.width = 64;
+    initial.height = 32;
+    initial.bitDepth = 10;
+    initial.packing = Packing::Lsb16;
+    initial.cfa = Cfa::RGGB;
+    return initial;
+}
+
+void testPreviewWidget()
+{
+    using mviewer::ui::RawParamsPreviewWidget;
+    const Params initial = packedUndersize();
+    const int64_t exact = int64_t{64} * 32 * 2;
+    PlainRawParamsDialog dialog(QStringLiteral("frame.raw"), exact, initial, false);
+    dialog.show();
+    auto *preview = dialog.findChild<RawParamsPreviewWidget *>(QStringLiteral("rawParamsPreview"));
+    CHECK(preview != nullptr);
+    auto *image = dialog.findChild<QLabel *>(QStringLiteral("plainRawParamsPreview"));
+    CHECK(image != nullptr);
+    auto *fit = dialog.findChild<QToolButton *>(QStringLiteral("rawParamsPreviewFitToggle"));
+    CHECK(fit != nullptr);
+    if (preview == nullptr || fit == nullptr)
+    {
+        return;
+    }
+    fit->click();
+    CHECK(preview->viewMode() == RawParamsPreviewWidget::ViewMode::OneToOneCenter);
+    fit->click();
+    CHECK(preview->viewMode() == RawParamsPreviewWidget::ViewMode::Fit);
+
+    auto *cfa = dialog.findChild<QToolButton *>(QStringLiteral("rawParamsPreviewCycleCfa"));
+    CHECK(cfa != nullptr && !cfa->isHidden());
+    if (cfa != nullptr)
+    {
+        cfa->click();
+    }
+    CHECK(dialog.params().cfa == Cfa::BGGR);
+
+    Params gray = mviewer::core::rawplain::grayDefaultParams();
+    gray.width = 64;
+    gray.height = 32;
+    PlainRawParamsDialog grayDialog(QStringLiteral("a_64x32.gray"), 2048, gray, false, nullptr,
+                                    DumpKind::Gray);
+    grayDialog.show();
+    auto *grayCfa = grayDialog.findChild<QToolButton *>(QStringLiteral("rawParamsPreviewCycleCfa"));
+    CHECK(grayCfa != nullptr && grayCfa->isHidden());
+    if (grayCfa != nullptr)
+    {
+        grayCfa->click();
+    }
+    CHECK(grayDialog.params().cfa == Cfa::Mono);
+}
+
+void testGuessClickAndDoubleClick()
+{
+    const Params initial = packedUndersize();
+    const int64_t packed = int64_t{64} * 32 * 5 / 4;
+    PlainRawParamsDialog clicked(QStringLiteral("frame.raw"), packed, initial, false);
+    auto *hint = clicked.findChild<QLabel *>(QStringLiteral("plainRawGuessHint"));
+    CHECK(hint != nullptr && hint->text().contains(QStringLiteral("Double-click")));
+    auto *list = clicked.findChild<QListWidget *>(QStringLiteral("plainRawGuesses"));
+    CHECK(list != nullptr && list->count() >= 1);
+    if (list == nullptr || list->count() < 1)
+    {
+        return;
+    }
+    Q_EMIT list->itemClicked(list->item(0));
+    CHECK(clicked.params().packing == Packing::Mipi10);
+    CHECK(clicked.canAccept());
+    CHECK(clicked.result() != QDialog::Accepted);
+
+    PlainRawParamsDialog confirmed(QStringLiteral("frame.raw"), packed, initial, false);
+    auto *confirmList = confirmed.findChild<QListWidget *>(QStringLiteral("plainRawGuesses"));
+    CHECK(confirmList != nullptr && confirmList->count() >= 1);
+    if (confirmList == nullptr || confirmList->count() < 1)
+    {
+        return;
+    }
+    Q_EMIT confirmList->itemDoubleClicked(confirmList->item(0));
+    CHECK(confirmed.params().packing == Packing::Mipi10);
+    CHECK(confirmed.result() == QDialog::Accepted);
+}
+
 void testMissingPath()
 {
     QTimer::singleShot(0,
@@ -611,6 +702,8 @@ int main(int argc, char **argv)
     testGraySettings();
     testGrayDialog();
     testPreferencesGrayPage();
+    testPreviewWidget();
+    testGuessClickAndDoubleClick();
     testMissingPath();
     testDefaultsRefreshThumbnails();
     QSettings().clear();
