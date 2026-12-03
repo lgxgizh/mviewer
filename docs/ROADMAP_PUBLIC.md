@@ -4,13 +4,15 @@
 > This is the **user-facing** roadmap. The engineering milestone log lives in
 > [`docs/roadmap.md`](roadmap.md); this page is what ships to users.
 
-## Where we are now — **Beta / 1.0.239**
+## Where we are now — **Beta / 1.0.240**
 
-MViewer remains in **Beta**; the current release is **`v1.0.239`**
-(2026-12-01, see [`STATUS.md`](../STATUS.md) and [`CHANGELOG.md`](../CHANGELOG.md)).
-Recent releases hid leftover empty-state Open File and Recent Folders buttons
-after a folder is opened, fitted large Browse-fullscreen JPEGs to the window,
-landed the v1.0.237 UX review, and added newcomer guides.
+MViewer remains in **Beta**; the current release is **`v1.0.240`**
+(2026-12-03, see [`STATUS.md`](../STATUS.md) and [`CHANGELOG.md`](../CHANGELOG.md)).
+Recent releases added a plain RAW/YUV inspect bar with Compare plane sync,
+live parameter-dialog previews, and high-zoom DN/YUV values on the pixel grid,
+hid leftover empty-state Open File and Recent Folders buttons after a folder
+is opened, fitted large Browse-fullscreen JPEGs to the window, landed the
+v1.0.237 UX review, and added newcomer guides.
 Offscreen CI is regression evidence, not proof of universal smoothness.
 
 The product loop below is built and verified. The `1.0.x` numbers are the Beta
@@ -66,7 +68,8 @@ We relabel the product so it reads as a shipping tool, not an R&D line:
 
 | Public version | Theme | Status |
 | --- | --- | --- |
-| **1.0.239** (current) | Hide leftover empty-state Open File after a folder is opened | 🔵 Beta |
+| **1.0.240** (current) | Plain RAW/YUV inspect bar, Compare plane sync, pixel-grid values | 🔵 Beta |
+| **1.0.239** | Hide leftover empty-state Open File after a folder is opened | ✅ Previous patch |
 | **1.0.238** | Browse fullscreen fit of large JPEGs, UX review, newcomer guides | ✅ Previous patch |
 | **1.0.237** | Multi-pane / size-mismatch thumbnail refresh | ✅ Previous patch |
 | **1.0.236** | Fft2D padding + export-job threading follow-up | ✅ Previous patch |
