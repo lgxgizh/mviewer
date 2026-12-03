@@ -1,4 +1,5 @@
 // NOLINTBEGIN
+#include "widgets/rawparamspreview.h"
 #include "yuvextensionmapeditor.h"
 #include "yuvparamsdialog.h"
 #include "yuvparamsettings.h"
@@ -15,10 +16,13 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDialogButtonBox>
+#include <QLabel>
 #include <QPushButton>
 #include <QSettings>
+#include <QSlider>
 #include <QStandardItemModel>
 #include <QStringList>
+#include <QToolButton>
 
 #include <chrono>
 #include <iostream>
@@ -272,6 +276,42 @@ QComboBox *chromaCombo(QWidget *root)
     return nullptr;
 }
 
+void testPreviewWidget()
+{
+    using mviewer::ui::RawParamsPreviewWidget;
+    YuvParamsDialog dialog(QStringLiteral("clip.yuv"), 240, makeFormat("yuv420p", 16, 10), {},
+                           false);
+    dialog.show();
+    auto *preview = dialog.findChild<RawParamsPreviewWidget *>(QStringLiteral("rawParamsPreview"));
+    check(preview != nullptr, "yuv dialog has the preview widget");
+    auto *image = dialog.findChild<QLabel *>(QStringLiteral("yuvParamsPreview"));
+    check(image != nullptr, "yuv preview keeps the image label name");
+    auto *fit = dialog.findChild<QToolButton *>(QStringLiteral("rawParamsPreviewFitToggle"));
+    check(fit != nullptr, "yuv preview has Fit / 1:1");
+    if (preview == nullptr || fit == nullptr)
+    {
+        return;
+    }
+    fit->click();
+    check(preview->viewMode() == RawParamsPreviewWidget::ViewMode::OneToOneCenter,
+          "Fit toggle selects 1:1 center");
+    auto *swap = dialog.findChild<QToolButton *>(QStringLiteral("rawParamsPreviewSwapUv"));
+    check(swap != nullptr && !swap->isHidden(), "yuv preview has UV/VU swap");
+    if (swap != nullptr)
+    {
+        swap->click();
+    }
+    check(dialog.format().order == mviewer::core::yuv::PlaneOrder::VU,
+          "swap UV writes the order into the picker");
+    auto *frame = dialog.findChild<QSlider *>(QStringLiteral("rawParamsPreviewFrame"));
+    check(frame != nullptr && !frame->isHidden(), "yuv preview has a frame slider");
+    if (frame != nullptr)
+    {
+        frame->setValue(2);
+    }
+    check(preview->frameAnchor() == 2, "frame slider selects the last frame");
+}
+
 void testChromaUpsampleSetting()
 {
     using mviewer::core::yuv::ChromaUpsample;
@@ -372,6 +412,7 @@ int main(int argc, char **argv)
     testSplitPixelFormatControls();
     testExtensionMapSettings();
     testSettingsRoundTrip();
+    testPreviewWidget();
     testChromaUpsampleSetting();
     testParamsChangeInvalidatesThumbnailPipeline();
     return g_failures == 0 ? 0 : 1;
