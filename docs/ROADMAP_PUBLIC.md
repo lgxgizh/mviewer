@@ -4,17 +4,18 @@
 > This is the **user-facing** roadmap. The engineering milestone log lives in
 > [`docs/roadmap.md`](roadmap.md); this page is what ships to users.
 
-## Where we are now — **Beta / 1.0.241**
+## Where we are now — **Beta / 1.0.242**
 
-MViewer remains in **Beta**; the current release is **`v1.0.241`**
-(2026-12-03, see [`STATUS.md`](../STATUS.md) and [`CHANGELOG.md`](../CHANGELOG.md)).
-Recent releases added labeled y84 grid values, compare-mode YUV grid values
-including mixed YUV+JPEG and status-bar Y/U/V, and the Clear Filters leak fix,
-plus a plain RAW/YUV inspect bar with Compare plane sync, live parameter-dialog
-previews, and high-zoom DN/YUV values on the pixel grid, hid leftover
-empty-state Open File and Recent Folders buttons after a folder is opened,
-fitted large Browse-fullscreen JPEGs to the window, landed the v1.0.237 UX
-review, and added newcomer guides.
+MViewer remains in **Beta**; the current release is **`v1.0.242`**
+(2026-12-21, see [`STATUS.md`](../STATUS.md) and [`CHANGELOG.md`](../CHANGELOG.md)).
+Recent releases applied the toolbar filename and metadata filters to every open
+column in multi-column browse mode, added labeled y84 grid values, compare-mode
+YUV grid values including mixed YUV+JPEG and status-bar Y/U/V, and the Clear
+Filters leak fix, plus a plain RAW/YUV inspect bar with Compare plane sync, live
+parameter-dialog previews, and high-zoom DN/YUV values on the pixel grid, hid
+leftover empty-state Open File and Recent Folders buttons after a folder is
+opened, fitted large Browse-fullscreen JPEGs to the window, landed the v1.0.237
+UX review, and added newcomer guides.
 Offscreen CI is regression evidence, not proof of universal smoothness.
 
 The product loop below is built and verified. The `1.0.x` numbers are the Beta
@@ -70,7 +71,8 @@ We relabel the product so it reads as a shipping tool, not an R&D line:
 
 | Public version | Theme | Status |
 | --- | --- | --- |
-| **1.0.241** (current) | Labeled y84 grid values, compare-mode YUV grid values (mixed YUV+JPEG, status-bar Y/U/V), Clear Filters leak fix | 🔵 Beta |
+| **1.0.242** (current) | Apply toolbar filename and metadata filters to all open browse columns | 🔵 Beta |
+| **1.0.241** | Labeled y84 grid values, compare-mode YUV grid values (mixed YUV+JPEG, status-bar Y/U/V), Clear Filters leak fix | ✅ Previous patch |
 | **1.0.240** | Plain RAW/YUV inspect bar, Compare plane sync, pixel-grid values | ✅ Previous patch |
 | **1.0.239** | Hide leftover empty-state Open File after a folder is opened | ✅ Previous patch |
 | **1.0.238** | Browse fullscreen fit of large JPEGs, UX review, newcomer guides | ✅ Previous patch |

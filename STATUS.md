@@ -1,6 +1,6 @@
 # STATUS — MViewer
 
-> Snapshot: 2026-12-03 · Version: **1.0.241** · Release tag: **v1.0.241**
+> Snapshot: 2026-12-21 · Version: **1.0.242** · Release tag: **v1.0.242**
 > Single source of truth for "what the product is right now". For plans, see
 > `docs/roadmap.md` (engineering) and `docs/ROADMAP_PUBLIC.md` (public).
 > Current state summary: Beta, Windows x64 installer + portable zip, English and
@@ -21,6 +21,15 @@
   Strict runner scripts remain available for manual use; `workflow_dispatch`
   runs contracts only, not Dr.Memory. ASan/UBSan/TSan, ordinary tests, and release
   signing/dependencies are unchanged.
+
+## 1.0.242 — Multi-column filename filter fix (2026-12-21)
+
+- Toolbar filename and metadata filters (`Filter by filename...`) now apply to
+  every open browse column in 2- and 3-column browse mode instead of only the
+  first column.
+- Mirroring, navigating, or refreshing secondary/tertiary panes preserves the
+  active filename filter; switching the left folder only clears the other
+  columns when a search or recently-viewed filter was active.
 
 ## 1.0.241 — YUV grid labels, compare values, Clear Filters (2026-12-03)
 

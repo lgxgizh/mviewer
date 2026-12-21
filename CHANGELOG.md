@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.0.242] - 2026-12-21
+
+### Fixed
+
+- In multi-column browse mode (2 or 3 columns), the toolbar filename filter (`Filter by filename...`) and metadata filters now apply to every open browse column instead of only the first column. Mirroring, opening, or refreshing the secondary/tertiary column preserves the active filename filter, and changing the left folder only clears the other columns when a search or recently-viewed filter was active.
+
 ## [1.0.241] - 2026-12-03
 
 ### Changed
