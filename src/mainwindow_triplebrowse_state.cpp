@@ -69,6 +69,7 @@ void MainWindow::mirrorPrimaryIntoTertiary()
     // clearSelection alone leaves parked pending/filter restores that can
     // re-select rows after setDirectory / scheduleFilter completes.
     m_tertiaryThumbnailPanel->clearMirroredSelectionState();
+    reapplySharedSearchFilter(m_tertiaryThumbnailPanel);
 }
 
 void MainWindow::applyTertiarySortFromState()

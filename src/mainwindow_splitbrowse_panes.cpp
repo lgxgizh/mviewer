@@ -242,6 +242,9 @@ void MainWindow::mirrorPrimaryIntoSecondary()
     // clearSelection alone leaves parked pending/filter restores that can
     // re-select rows after setDirectory / scheduleFilter completes.
     m_secondaryThumbnailPanel->clearMirroredSelectionState();
+    // Same folder skips setDirectory; keep the right pane aligned with the
+    // shared filename filter either way (no-op when already matching).
+    reapplySharedSearchFilter(m_secondaryThumbnailPanel);
 }
 
 void MainWindow::disableSplitBrowseUi()

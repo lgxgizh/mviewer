@@ -1,6 +1,6 @@
 // Included by test_split_browse_acceptance.cpp (inside its anonymous
 // namespace): split-browse selection, folder tree, active-pane commands,
-// the right address bar, and left-only filters.
+// the right address bar, and shared filters across open browse columns.
 
 bool titleShowsFolder(QLabel *title, const QString &name)
 {
@@ -125,8 +125,10 @@ void testSplitBrowseState(const QString &leftDir, const QString &rightDir, const
     if (camera)
     {
         camera->setText(QStringLiteral("__no_such_camera__"));
-        EXPECT(waitUntil([&]() { return left->pathList().isEmpty(); }, 200),
-               "camera filter applies to the left gallery");
+        EXPECT(waitUntil(
+                   [&]() { return left->pathList().isEmpty() && right->pathList().isEmpty(); },
+                   200),
+               "camera filter applies to both galleries");
         camera->clear();
         EXPECT(waitUntil([&]()
                          { return left->pathList().size() >= 2 && right->pathList().size() >= 2; },
@@ -233,14 +235,20 @@ void testSplitBrowseState(const QString &leftDir, const QString &rightDir, const
         search->setText(QStringLiteral("_a"));
     EXPECT(waitUntil([&]() { return left->pathList().size() == 1; }, 200),
            "filename search filters the left gallery while split is open");
+    EXPECT(waitUntil([&]() { return right->pathList().size() == 1; }, 200),
+           "filename search filters the right gallery while split is open");
     auto *refresh = mw.findChild<QAction *>(QStringLiteral("refreshDirectoryAction"));
     EXPECT(refresh && refresh->isEnabled(), "refresh is enabled for the active right folder");
     if (refresh)
         refresh->trigger();
-    EXPECT(waitUntil([&]() { return right->pathList().size() >= 2; }, 200),
-           "refresh of the right pane relists its folder");
+    EXPECT(waitUntil([&]() { return right->pathList().size() == 1; }, 200),
+           "refresh of the right pane keeps the active filename filter");
     pumpUi(40);
     EXPECT(sameDirPath(right->currentDir(), rightDir), "refresh keeps the right folder");
     if (search)
         search->clear();
+    EXPECT(waitUntil([&]()
+                     { return left->pathList().size() >= 2 && right->pathList().size() >= 2; },
+                     200),
+           "clearing filename search restores both panes");
 }

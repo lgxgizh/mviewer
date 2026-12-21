@@ -124,6 +124,27 @@ void testTripleBrowse(const QString &leftDir, const QString &middleDir, const QS
         QApplication::sendEvent(third->viewport(), &backKey);
         EXPECT(third->currentDir() == thirdDir, "third Alt+Left restores its own history");
     }
+    if (auto *search = mw.findChild<QLineEdit *>(QStringLiteral("searchEdit")))
+    {
+        search->setText(QStringLiteral("_a"));
+        EXPECT(waitUntil(
+                   [&]()
+                   {
+                       return left->pathList().size() == 1 && middle->pathList().size() == 1 &&
+                              third->pathList().size() == 1;
+                   },
+                   200),
+               "filename search filters all three columns");
+        search->clear();
+        EXPECT(waitUntil(
+                   [&]()
+                   {
+                       return left->pathList().size() >= 2 && middle->pathList().size() >= 2 &&
+                              third->pathList().size() >= 2;
+                   },
+                   200),
+               "clearing filename search restores all three columns");
+    }
     mw.setActiveBrowsePane(Pane::Primary);
     doubleAction->trigger();
     EXPECT(mw.browseColumnCount() == 2 && doubleAction->isChecked() && !tripleAction->isChecked(),

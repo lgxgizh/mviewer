@@ -290,7 +290,10 @@ void MainWindow::openRightDirectory(const QString &dir)
     }
 
     if (m_secondaryThumbnailPanel)
+    {
         m_secondaryThumbnailPanel->setDirectory(cleaned);
+        reapplySharedSearchFilter(m_secondaryThumbnailPanel);
+    }
     if (m_secondaryPathEdit)
         m_secondaryPathEdit->setText(cleaned);
 

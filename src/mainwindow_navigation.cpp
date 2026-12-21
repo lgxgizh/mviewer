@@ -53,6 +53,7 @@ void MainWindow::refreshActiveBrowse()
     if (tertiaryNavActive())
     {
         m_tertiaryThumbnailPanel->refresh();
+        reapplySharedSearchFilter(m_tertiaryThumbnailPanel);
         if (m_tertiaryDirectoryMonitor)
             m_tertiaryDirectoryMonitor->reconcileNow();
         return;
@@ -60,7 +61,10 @@ void MainWindow::refreshActiveBrowse()
     if (secondaryNavActive())
     {
         if (m_secondaryThumbnailPanel)
+        {
             m_secondaryThumbnailPanel->refresh();
+            reapplySharedSearchFilter(m_secondaryThumbnailPanel);
+        }
         if (m_secondaryDirectoryMonitor)
             m_secondaryDirectoryMonitor->reconcileNow();
         return;
@@ -433,18 +437,36 @@ void MainWindow::clearAllFilters()
 
 void MainWindow::resetFiltersOnFolderChange()
 {
+    const bool hadSearch = (m_searchEdit && !m_searchEdit->text().isEmpty()) ||
+                           (m_searchRecursive && m_searchRecursive->isChecked());
+    const bool hadRecent = m_recentFilter && m_recentFilter->isChecked();
     const QSignalBlocker b1(m_searchEdit);
     const QSignalBlocker b2(m_recentFilter);
     if (m_searchEdit)
         m_searchEdit->clear();
     if (m_recentFilter)
         m_recentFilter->setChecked(false);
-    eachFilterPanel(
-        [](ThumbnailPanel *panel)
-        {
-            panel->clearFlagFilters();
-            panel->setFilter(QString(), false);
-        });
+    if (m_thumbnailPanel)
+    {
+        m_thumbnailPanel->clearFlagFilters();
+        m_thumbnailPanel->setFilter(QString(), false);
+    }
+    if (!hadSearch && !hadRecent)
+        return;
+    if (m_splitBrowseEnabled && m_secondaryThumbnailPanel)
+    {
+        if (hadRecent)
+            m_secondaryThumbnailPanel->clearFlagFilters();
+        if (hadSearch)
+            m_secondaryThumbnailPanel->setFilter(QString(), false);
+    }
+    if (m_tripleBrowseEnabled && m_tertiaryThumbnailPanel)
+    {
+        if (hadRecent)
+            m_tertiaryThumbnailPanel->clearFlagFilters();
+        if (hadSearch)
+            m_tertiaryThumbnailPanel->setFilter(QString(), false);
+    }
 }
 
 void MainWindow::applySharedSearchFilter()
@@ -453,6 +475,19 @@ void MainWindow::applySharedSearchFilter()
     const bool recursive = m_searchRecursive && m_searchRecursive->isChecked();
     eachFilterPanel([text, recursive](ThumbnailPanel *panel)
                     { panel->setFilter(text, recursive); });
+}
+
+void MainWindow::reapplySharedSearchFilter(ThumbnailPanel *panel)
+{
+    if (!panel)
+        return;
+    const QString text = m_searchEdit ? m_searchEdit->text() : QString();
+    const bool recursive = m_searchRecursive && m_searchRecursive->isChecked();
+    if (panel->filterText() == text && panel->filterRecursive() == recursive)
+        return;
+    if (!text.isEmpty() && m_searchMeta && m_searchMeta->isChecked())
+        panel->setMetaSearch(true);
+    panel->setFilter(text, recursive);
 }
 
 void MainWindow::clearTransientFilters()

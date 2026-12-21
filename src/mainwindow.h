@@ -654,15 +654,18 @@ class MainWindow : public QMainWindow
     void updateCacheStat();
     static QString formatBytes(qint64 bytes);
 
-    // Filename and metadata filters drive the left gallery only.
-    // Mirroring them onto the right pane is deferred: re-filtering that pane
-    // during split entry and left navigation disturbed both pane selections.
+    // Filename and metadata filters drive every open browse column.
     template <typename Fn> void eachFilterPanel(Fn &&fn)
     {
         if (m_thumbnailPanel)
             fn(m_thumbnailPanel);
+        if (m_splitBrowseEnabled && m_secondaryThumbnailPanel)
+            fn(m_secondaryThumbnailPanel);
+        if (m_tripleBrowseEnabled && m_tertiaryThumbnailPanel)
+            fn(m_tertiaryThumbnailPanel);
     }
     void applySharedSearchFilter();
+    void reapplySharedSearchFilter(ThumbnailPanel *panel);
 
     // P1: gallery search/filter controls.
     void onSearchMetaToggled(bool on);

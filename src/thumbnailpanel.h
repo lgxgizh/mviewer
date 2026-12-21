@@ -190,6 +190,14 @@ class ThumbnailPanel : public QListView
     // M18: live filename search (case-insensitive substring); `recursive` appends
     // matching subfolder images until the next setDirectory. Empty clears.
     void setFilter(const QString &text, bool recursive = false);
+    QString filterText() const
+    {
+        return m_filterText;
+    }
+    bool filterRecursive() const
+    {
+        return m_filterRecursive;
+    }
 
     // P1: metadata search (camera/lens/ISO/date); refines setFilter().
     void setMetaSearch(bool on);

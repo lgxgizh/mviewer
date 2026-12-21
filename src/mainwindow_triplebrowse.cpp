@@ -50,7 +50,10 @@ void MainWindow::openThirdDirectory(const QString &dir)
     }
 
     if (m_tertiaryThumbnailPanel)
+    {
         m_tertiaryThumbnailPanel->setDirectory(cleaned);
+        reapplySharedSearchFilter(m_tertiaryThumbnailPanel);
+    }
     if (m_tertiaryPathEdit)
         m_tertiaryPathEdit->setText(cleaned);
 
