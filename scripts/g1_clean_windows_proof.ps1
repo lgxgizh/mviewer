@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 # Repository root is this script's grandparent; -Repo overrides it.
 param([string]$Repo = (Split-Path -Parent $PSScriptRoot))
 $repo = $Repo
-$qtBin = 'D:\QT\6.11.1\msvc2022_64\bin'
+$qtBin = 'D:\QT\6.12.1\msvc2022_64\bin'
 $build = Join-Path $repo 'build_msvc'
 $stage = Join-Path $repo 'dist\g1_stage'
 $tiff = Join-Path $repo 'testdata\golden\1024x768\gradient_1024x768.tiff'
@@ -26,8 +26,8 @@ Write-Host "G1 deploy: Qt runtime + qtiff.dll staged at $stage"
 # 2) Compile the probe against mviewer_core.lib.
 $probe = Join-Path $repo 'scripts\g1_tiff_probe.cpp'
 $out = Join-Path $stage 'g1_tiff_probe.exe'
-$qtInclude = 'D:\QT\6.11.1\msvc2022_64\include'
-$qtLib = 'D:\QT\6.11.1\msvc2022_64\lib'
+$qtInclude = 'D:\QT\6.12.1\msvc2022_64\include'
+$qtLib = 'D:\QT\6.12.1\msvc2022_64\lib'
 # Build flags mirror the project's C++20 /utf-8 / permissive- settings.
 $cl = "cl.exe /nologo /std:c++20 /utf-8 /EHsc /MD /O2 " +
       "/I$dqtInclude /I$dqtInclude\QtCore /I$dqtInclude\QtGui " +

@@ -51,6 +51,18 @@ UninstPage instfiles
 
 Section "Install"
   SetOutPath "$INSTDIR"
+  ; Clean stale Qt6 DLLs and plugin folders before deploying so upgrades from
+  ; Qt 6.8/6.11/6.12.0 cannot leave mismatched binaries next to 6.12.1
+  ; (QTBUG-152918 breaks forward ABI compatibility between 6.12.0 and 6.12.1).
+  Delete "$INSTDIR\Qt6*.dll"
+  RMDir /r "$INSTDIR\platforms"
+  RMDir /r "$INSTDIR\imageformats"
+  RMDir /r "$INSTDIR\sqldrivers"
+  RMDir /r "$INSTDIR\styles"
+  RMDir /r "$INSTDIR\tls"
+  RMDir /r "$INSTDIR\generic"
+  RMDir /r "$INSTDIR\iconengines"
+  RMDir /r "$INSTDIR\networkinformation"
   ; Deploy the entire pre-built app directory verbatim.
   File /r "${APP_DIR}\*.*"
 

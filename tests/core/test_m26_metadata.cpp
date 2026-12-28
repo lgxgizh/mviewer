@@ -138,7 +138,7 @@ std::vector<std::string> makeDngs(QTemporaryDir &tmp, int count)
     {
         const std::string p = tmp.path().toStdString() + "/img_" + std::to_string(i) + ".dng";
         QFile f(QString::fromStdString(p));
-        f.open(QIODevice::WriteOnly);
+        (void)f.open(QIODevice::WriteOnly);
         f.close();
         paths.push_back(p);
     }

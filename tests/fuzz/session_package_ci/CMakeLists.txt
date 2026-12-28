@@ -1,10 +1,10 @@
 # Focused required CI target: instrument the actual production parser, not a mock.
-cmake_minimum_required(VERSION 3.24)
+cmake_minimum_required(VERSION 3.25)
 project(SessionPackageSanitizerGate LANGUAGES CXX)
 if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     message(FATAL_ERROR "Session ZIP libFuzzer gate requires clang")
 endif()
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core)
+find_package(Qt6 6.12.1 REQUIRED COMPONENTS Core)
 find_package(Threads REQUIRED)
 get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 add_library(session_package_instrumented STATIC

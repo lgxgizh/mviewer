@@ -45,8 +45,9 @@ DirectoryProxyModel::DirectoryProxyModel(QObject *parent) : QSortFilterProxyMode
 
 void DirectoryProxyModel::setFilterText(const QString &text)
 {
+    beginFilterChange();
     m_filterText = text;
-    invalidateFilter();
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
 }
 
 bool DirectoryProxyModel::hasAcceptedDescendant(const QModelIndex &sourceParent, int depth) const

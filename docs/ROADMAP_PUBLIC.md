@@ -223,7 +223,7 @@ feel still require a physical Windows review.
 
 - Windows installer + portable zip: see the latest GitHub release.
 - Build from source: `powershell -ExecutionPolicy Bypass -File build.ps1 Release`
-  (requires MSVC + Qt 6.8 minimum; development qualification uses Qt 6.10.x).
+  (requires MSVC + CMake 3.25+ + Qt 6.12.1 LTS).
   Tests: `build.ps1 Test`.
 
 ## How we decide

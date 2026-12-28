@@ -18,7 +18,7 @@ Push-Location $root
 # Ensure the MViewer shared lib + Qt + UCRT are resolvable when launching the
 # render exe (the terminal/MSYS PATH may not include them).
 $bin = Resolve-Path "build_msvc/bin"
-$qt = "D:\QT\6.11.1\msvc2022_64\bin"
+$qt = "D:\QT\6.12.1\msvc2022_64\bin"
 $env:PATH = "$bin;$qt;" + $env:PATH
 
 # Resolve output to an absolute path so frame-list paths are never ambiguous.

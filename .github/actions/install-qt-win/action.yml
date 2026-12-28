@@ -1,0 +1,91 @@
+name: Install Qt 6.12.1 (Windows MSVC 2022 x64)
+description: >-
+  Installs Qt 6.12.1 MSVC 2022 64-bit (qtbase, qttools, qtsvg, qtimageformats,
+  opengl32sw) directly from download.qt.io with SHA-256 verification. Works
+  around aqtinstall v3.3.0 failing on Qt 6.12's split per-arch Windows repo
+  layout (qt6_6121_msvc2022_64/Updates.xml).
+
+runs:
+  using: composite
+  steps:
+    - name: Restore Qt 6.12.1 cache
+      id: qt-cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: C:\Qt\6.12.1\msvc2022_64
+        key: qt-win-6.12.1-msvc2022_64-v1
+
+    - name: Download and extract Qt 6.12.1 MSVC 2022 x64
+      if: steps.qt-cache.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $ProgressPreference = 'SilentlyContinue'
+        $qtRoot = 'C:\Qt\6.12.1\msvc2022_64'
+        $binDir = Join-Path $qtRoot 'bin'
+        New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+
+        $7z = (Get-Command 7z -ErrorAction SilentlyContinue)?.Source
+        if (-not $7z) { $7z = 'C:\Program Files\7-Zip\7z.exe' }
+        if (-not (Test-Path -LiteralPath $7z)) { throw "7z.exe not found" }
+
+        $base = 'https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64'
+        $archives = @(
+          @{
+            Path = 'qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z'
+            Sha256 = '7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e'
+            Dest = $qtRoot
+          },
+          @{
+            Path = 'qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qttools-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z'
+            Sha256 = '38870d9905d612d6801d2b2e0d2a1e48dc84a641f0674ee7106df3a80f820215'
+            Dest = $qtRoot
+          },
+          @{
+            Path = 'qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qtsvg-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z'
+            Sha256 = 'a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739'
+            Dest = $qtRoot
+          },
+          @{
+            Path = 'qt.qt6.6121.addons.qtimageformats.win64_msvc2022_64/6.12.1-0-202611180427qtimageformats-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z'
+            Sha256 = '5f757033000aba6f7e60b0886333c2baf8fd81b94be0f4d7bd48e4732b094612'
+            Dest = $qtRoot
+          },
+          @{
+            Path = 'qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427opengl32sw-64-mesa_11_2_2-signed_sha256.7z'
+            Sha256 = '0a3913ba2b7472043a5eb7cbb5d081cf8753ae76fea92856545e9b54c8a8b9ea'
+            Dest = $binDir
+          }
+        )
+
+        $tmp = Join-Path $env:RUNNER_TEMP 'qt6121-dl'
+        New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+        foreach ($a in $archives) {
+          $url = "$base/$($a.Path)"
+          $file = Join-Path $tmp (Split-Path $a.Path -Leaf)
+          Write-Host "Downloading $($a.Path)..."
+          curl.exe -fsSL --retry 5 --retry-delay 3 -o $file $url
+          if ($LASTEXITCODE -ne 0) { throw "curl failed for $url" }
+          $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant()
+          if ($actual -ne $a.Sha256) {
+            throw "SHA-256 mismatch for $($a.Path): expected $($a.Sha256), got $actual"
+          }
+          Write-Host "Extracting to $($a.Dest)..."
+          & $7z x -y "-o$($a.Dest)" $file | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "7z failed for $file" }
+          Remove-Item -LiteralPath $file -Force
+        }
+        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+
+        [IO.File]::WriteAllText((Join-Path $binDir 'qt.conf'), "[Paths]`nPrefix=..`n", [Text.UTF8Encoding]::new($false))
+        if (-not (Test-Path (Join-Path $qtRoot 'lib\cmake\Qt6\Qt6Config.cmake'))) {
+          throw "Qt6Config.cmake missing after extraction"
+        }
+
+    - name: Export Qt 6.12.1 environment
+      shell: pwsh
+      run: |
+        $qtRoot = 'C:\Qt\6.12.1\msvc2022_64'
+        "QT_ROOT_DIR=$qtRoot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        "Qt6_DIR=$qtRoot\lib\cmake\Qt6" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        "$qtRoot\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8

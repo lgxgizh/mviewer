@@ -46,12 +46,12 @@ int main(int argc, char **argv)
     const QString txtFile = typeTmp.filePath(QStringLiteral("algo.txt"));
     {
         QFile f(pyFile);
-        f.open(QIODevice::WriteOnly);
+        (void)f.open(QIODevice::WriteOnly);
         f.write("pass\n");
     }
     {
         QFile f(txtFile);
-        f.open(QIODevice::WriteOnly);
+        (void)f.open(QIODevice::WriteOnly);
         f.write("x\n");
     }
 
@@ -69,7 +69,7 @@ int main(int argc, char **argv)
     const QString notAScript = tmp.filePath(QStringLiteral("nope.txt"));
     {
         QFile f(notAScript);
-        f.open(QIODevice::WriteOnly);
+        (void)f.open(QIODevice::WriteOnly);
         f.write("x\n");
     }
     const auto rejected = runner.run(notAScript, QJsonObject(), error);

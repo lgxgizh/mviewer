@@ -11,8 +11,8 @@
 #   cppcheck               — supplemental static analysis (required)
 #   clang-tidy             — bug-finding static analysis, REQUIRED, PR-incremental
 #   architecture-gate      — layered architecture rules, REQUIRED (zero violations)
-#   build-linux            — Linux GCC build + CTest (offscreen, Qt 6.8.0 gcc_64)
-#   windows-build-and-test — MSVC + Qt 6.8.0, zero compiler warnings + CTest
+#   build-linux            — Linux GCC build + CTest (offscreen, Qt 6.12.1 gcc_64)
+#   windows-build-and-test — MSVC + Qt 6.12.1, zero compiler warnings + CTest
 #   adr-gate               — architectural PRs must update an ADR
 #   known-issues           — bug issues linked to regression tests
 #
@@ -27,7 +27,7 @@
 #     changed files (incremental — legacy code is not re-checked on PRs)
 #   * architecture gate reports zero layer / dependency violations
 #   * build succeeds on Linux (GCC) without syntax / SIMD attribute errors
-#   * build succeeds on windows-2022 (MSVC + Qt 6.8.0) with zero compiler warnings
+#   * build succeeds on windows-2022 (MSVC + Qt 6.12.1) with zero compiler warnings
 #   * unit tests (CTest) pass, except the "nightly" label (bench_enforce perf
 #     hard-gate and the long soak/torture suites run in nightly + release)
 # =============================================================================
@@ -254,7 +254,7 @@ jobs:
   # (e.g. MV_TARGET_AVX2), non-Windows header/portability regressions, and
   # platform-dependent UI test failures (the 1.0.172 Details zebra assertions
   # only failed on Linux and were first seen in the next morning's nightly).
-  # Uses the same Qt 6.8.0 gcc_64 + offscreen setup as nightly asan-linux.
+  # Uses the same Qt 6.12.1 gcc_64 + offscreen setup as nightly asan-linux.
   # ---------------------------------------------------------------------------
   build-linux:
     name: Build check (Linux GCC)
@@ -289,7 +289,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
-          version: 6.8.0
+          version: 6.12.1
           host: linux
           target: desktop
           arch: linux_gcc_64
@@ -451,7 +451,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
-          version: 6.8.0
+          version: 6.12.1
           host: linux
           target: desktop
           arch: linux_gcc_64
@@ -509,13 +509,13 @@ jobs:
             -E "^(browse_rotate_thumbnail_tests|compare_yuv_pixel_grid_tests)$"
 
   # ---------------------------------------------------------------------------
-  # windows-build-and-test — MSVC + Qt 6.8.0, build + warnings gate + CTest
+  # windows-build-and-test — MSVC + Qt 6.12.1, build + warnings gate + CTest
   # Single unified runner execution prevents redundant second compilation,
   # halving Windows runner time while verifying zero compiler warnings and
   # running the complete CTest test suite.
   # ---------------------------------------------------------------------------
   windows-build-and-test:
-    name: Build & Test (MSVC + Qt 6.8.0)
+    name: Build & Test (MSVC + Qt 6.12.1)
     runs-on: windows-2022
     # Review P1-3: compiler cache. CMake reads CMAKE_<LANG>_COMPILER_LAUNCHER
     # from the environment, so build.ps1 is unchanged. MSVC Release objects use
@@ -541,12 +541,7 @@ jobs:
         uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
 
       - name: Install Qt
-        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
-        with:
-          version: 6.8.0
-          arch: win64_msvc2022_64
-          modules: qtimageformats   # provides the TIFF plugin (qtiff.dll) required by M3/M5 golden tests
-          cache: true
+        uses: ./.github/actions/install-qt-win
 
       - name: Build (compile + deploy; zero-warnings gate)
         run: |
@@ -576,8 +571,16 @@ jobs:
         # generate them here. Pillow is required so JPEG/TIFF fixtures are real
         # (the no-PIL fallback writes invalid placeholder JPEGs Qt cannot decode).
         run: |
-          python -m pip install --quiet --disable-pip-version-check Pillow
-          python testdata/generate_fixtures.py --size 256x256
+          $match = Select-String -Path build_msvc/CMakeCache.txt -Pattern '^_?Python3_EXECUTABLE:[^=]+=(.+)$' | Select-Object -First 1
+          $cmakePy = if ($match) { $match.Matches.Groups[1].Value.Trim() } else { '' }
+          if (-not $cmakePy -or -not (Test-Path -LiteralPath $cmakePy)) { $cmakePy = 'python' }
+          Write-Host "Using CMake Python3: $cmakePy"
+          & $cmakePy -m pip install --quiet --disable-pip-version-check Pillow
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $cmakePy testdata/generate_fixtures.py --size 256x256
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $cmakePy testdata/generate_large_fixtures.py --ensure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test (ctest; fails on any failure, incl. perf gate)
         run: |

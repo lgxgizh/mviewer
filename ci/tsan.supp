@@ -25,6 +25,10 @@ race:QArrayData::reallocateUnaligned
 race:g_rw_lock_reader_lock
 race:QObjectPrivate::ConnectionData::cleanOrphanedConnectionsImpl
 race:QThreadPoolPrivate::enqueueTask
+# Qt 6.12.1 strips libQt6Core.so.6 symbols around QThreadPoolPrivate::enqueueTask,
+# so the same new/delete report appears with <null> frame directly under
+# TaskScheduler::enqueueTask.
+race:TaskScheduler::enqueueTask
 # Qt's QWaitCondition teardown races with a thread still entering wait(); the
 # frame is inside libQt6Core and carries no symbol of ours.
 race:QWaitCondition::~QWaitCondition
