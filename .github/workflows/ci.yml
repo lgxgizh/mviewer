@@ -571,7 +571,8 @@ jobs:
         # generate them here. Pillow is required so JPEG/TIFF fixtures are real
         # (the no-PIL fallback writes invalid placeholder JPEGs Qt cannot decode).
         run: |
-          $cmakePy = (Select-String -Path build_msvc/CMakeCache.txt -Pattern '^Python3_EXECUTABLE:FILEPATH=(.+)$' | Select-Object -First 1).Matches.Groups[1].Value
+          $match = Select-String -Path build_msvc/CMakeCache.txt -Pattern '^_?Python3_EXECUTABLE:[^=]+=(.+)$' | Select-Object -First 1
+          $cmakePy = if ($match) { $match.Matches.Groups[1].Value.Trim() } else { '' }
           if (-not $cmakePy -or -not (Test-Path -LiteralPath $cmakePy)) { $cmakePy = 'python' }
           Write-Host "Using CMake Python3: $cmakePy"
           & $cmakePy -m pip install --quiet --disable-pip-version-check Pillow
