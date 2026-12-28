@@ -43,12 +43,8 @@ jobs:
           key: libraw-${{ hashFiles('cmake/LibRaw.cmake') }}
       - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
       - uses: mozilla-actions/sccache-action@7d986dd989559c6ecdb630a3fd2557667be217ad # v0.0.9
-      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
-        with:
-          version: 6.12.1
-          arch: win64_msvc2022_64
-          modules: qtimageformats
-          cache: true
+      - name: Install Qt
+        uses: ./.github/actions/install-qt-win
       - name: Build representative core tests (Release with PDBs)
         run: powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 Release
       - name: Actual Dr.Memory execution and report verification
