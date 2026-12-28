@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(MViewer
-        VERSION 1.0.242
+        VERSION 1.0.243
     DESCRIPTION "A Qt 6 based image viewer"
     LANGUAGES CXX
 )

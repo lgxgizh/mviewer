@@ -4,11 +4,13 @@
 > This is the **user-facing** roadmap. The engineering milestone log lives in
 > [`docs/roadmap.md`](roadmap.md); this page is what ships to users.
 
-## Where we are now — **Beta / 1.0.242**
+## Where we are now — **Beta / 1.0.243**
 
-MViewer remains in **Beta**; the current release is **`v1.0.242`**
-(2026-12-21, see [`STATUS.md`](../STATUS.md) and [`CHANGELOG.md`](../CHANGELOG.md)).
-Recent releases applied the toolbar filename and metadata filters to every open
+MViewer remains in **Beta**; the current release is **`v1.0.243`**
+(2026-12-28, see [`STATUS.md`](../STATUS.md) and [`CHANGELOG.md`](../CHANGELOG.md)).
+Recent releases upgraded the baseline to **Qt 6.12.1 LTS** and CMake `3.25+`
+(with stale-DLL upgrade cleanup and SHA-256 verified Windows CI Qt install),
+applied the toolbar filename and metadata filters to every open
 column in multi-column browse mode, added labeled y84 grid values, compare-mode
 YUV grid values including mixed YUV+JPEG and status-bar Y/U/V, and the Clear
 Filters leak fix, plus a plain RAW/YUV inspect bar with Compare plane sync, live
@@ -71,7 +73,8 @@ We relabel the product so it reads as a shipping tool, not an R&D line:
 
 | Public version | Theme | Status |
 | --- | --- | --- |
-| **1.0.242** (current) | Apply toolbar filename and metadata filters to all open browse columns | 🔵 Beta |
+| **1.0.243** (current) | Upgrade baseline to Qt 6.12.1 LTS, CMake 3.25+, installer stale-DLL cleanup | 🔵 Beta |
+| **1.0.242** | Apply toolbar filename and metadata filters to all open browse columns | ✅ Previous patch |
 | **1.0.241** | Labeled y84 grid values, compare-mode YUV grid values (mixed YUV+JPEG, status-bar Y/U/V), Clear Filters leak fix | ✅ Previous patch |
 | **1.0.240** | Plain RAW/YUV inspect bar, Compare plane sync, pixel-grid values | ✅ Previous patch |
 | **1.0.239** | Hide leftover empty-state Open File after a folder is opened | ✅ Previous patch |

@@ -1,6 +1,6 @@
 # STATUS — MViewer
 
-> Snapshot: 2026-12-21 · Version: **1.0.242** · Release tag: **v1.0.242**
+> Snapshot: 2026-12-28 · Version: **1.0.243** · Release tag: **v1.0.243**
 > Single source of truth for "what the product is right now". For plans, see
 > `docs/roadmap.md` (engineering) and `docs/ROADMAP_PUBLIC.md` (public).
 > Current state summary: Beta, Windows x64 installer + portable zip, English and
@@ -21,6 +21,18 @@
   Strict runner scripts remain available for manual use; `workflow_dispatch`
   runs contracts only, not Dr.Memory. ASan/UBSan/TSan, ordinary tests, and release
   signing/dependencies are unchanged.
+
+## 1.0.243 — Qt 6.12.1 LTS upgrade (2026-12-28)
+
+- Upgraded Qt baseline, CI workflows, and local fallback paths from Qt 6.8.0 /
+  6.11.1 to **Qt 6.12.1 LTS** (ADR 042), raised CMake minimum to `3.25`, and
+  verified Windows MSVC zero-warnings gate, Linux GCC, TSan, fuzz gates, and
+  Golden Image checks green in PR #427.
+- Removed deprecated Qt calls in `src/` and silenced Qt 6.12.1 `[[nodiscard]]`
+  `QFile::open()` warnings in tests.
+- Added stale `Qt6*.dll` / plugin cleanup in `installer/mviewer.nsi` for
+  upgrades (`QTBUG-152918`), added SHA-256 verified
+  `.github/actions/install-qt-win`, and added `.agents/environment.json`.
 
 ## 1.0.242 — Multi-column filename filter fix (2026-12-21)
 

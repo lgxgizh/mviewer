@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [1.0.243] - 2026-12-28
+
+### Changed
+
+- Upgraded the Qt baseline and CI workflows from Qt 6.8.0 (and legacy local fallback 6.11.1) to **Qt 6.12.1 LTS** (ADR 042), and raised the minimum CMake requirement to `3.25`.
+- Replaced Qt 6.12.1 / 6.13 deprecated APIs in `src/` (`invalidateFilter()` → `beginFilterChange()` / `endFilterChange()`, redundant `QApplication::setActiveWindow()`, `QImage::mirrored()` → `QImage::flipped()`) and silenced 10 new Qt 6.12.1 `[[nodiscard]]` `QFile::open()` warnings (`C4834`) in test files.
+- Switched Windows CI/release Qt installation to a SHA-256 verified composite action (`.github/actions/install-qt-win`) to work around `aqtinstall v3.3.0` failing on Qt 6.12's split per-arch Windows repositories, and added repo-scoped Linux dev environment setup (`.agents/environment.json`).
+
+### Fixed
+
+- NSIS installer (`installer/mviewer.nsi`) now removes stale `Qt6*.dll` files and Qt plugin subdirectories before deploying the Qt 6.12.1 runtime on upgrade installs, preventing mismatched binaries (`QTBUG-152918`).
+- Updated `ci/tsan.supp` for Qt 6.12.1's stripped `libQt6Core.so.6` symbols around `QThreadPoolPrivate::enqueueTask`, and aligned Windows CI/release fixture generation with CMake's `_Python3_EXECUTABLE`.
+
 ## [1.0.242] - 2026-12-21
 
 ### Fixed
