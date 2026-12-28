@@ -5,7 +5,7 @@
 **Visual analysis platform for image algorithm engineers** — compare, validate, and analyze image processing algorithm outputs.
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://isocpp.org/)
-[![Qt](https://img.shields.io/badge/Qt-6.8%2B_Widgets-green.svg)](https://www.qt.io/)
+[![Qt](https://img.shields.io/badge/Qt-6.12.1_LTS_Widgets-green.svg)](https://www.qt.io/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey.svg)]()
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![CI](https://github.com/lgxgizh/mviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/lgxgizh/mviewer/actions)
@@ -72,22 +72,21 @@ MViewer is **not a general-purpose image viewer** — it is a **visual analysis 
 
 - A C++20 compiler (MSVC 2022, or recent Clang/GCC)
 - Qt 6 (`msvc2022_64` on Windows, or system Qt on Linux/macOS) — see below
-- CMake 3.22+
+- CMake 3.25+
 - Ninja (recommended)
 
 ### Qt version matrix (M46, single source of truth)
 
 | Role | Version | Where |
 | ----- | ------- | ----- |
-| **Minimum supported** | Qt 6.8 | the CI PR gate builds and tests with 6.8.0 (`ci.yml`) |
-| **CI tested** | 6.8.0 | `.github/workflows/ci.yml` (windows-2022, MSVC 2022) |
-| **Recommended / dev-verified** | 6.10.x | the dev machine builds and runs the full gate with 6.10.3 |
+| **Minimum supported** | Qt 6.12.1 LTS | the CI PR gate builds and tests with 6.12.1 (`ci.yml`) |
+| **CI tested** | 6.12.1 | `.github/workflows/ci.yml` (windows-2022 MSVC 2022 + Ubuntu GCC) |
+| **Recommended / dev-verified** | 6.12.1 LTS | verified on Linux GCC; Windows MSVC verified in CI |
 
-Newer 6.x releases are expected to work (no 6.8-specific API usage), but only
-6.8.0 (CI) and 6.10.3 (dev) are continuously verified. `build.ps1` detects Qt
-in this order: `QT_ROOT_DIR` → `Qt6_DIR` → `QT_ROOT` → `D:\QT\6.11.1` (legacy
-fallback) → user/Program Files installs; point it at your install via
-`QT_ROOT_DIR` or `Qt6_DIR` rather than relying on the legacy fallback path.
+`build.ps1` detects Qt in this order: `QT_ROOT_DIR` → `Qt6_DIR` → `QT_ROOT` →
+`D:\QT\6.12.1` (legacy fallback) → user/Program Files installs; point it at
+your install via `QT_ROOT_DIR` or `Qt6_DIR` rather than relying on the legacy
+fallback path.
 
 ### Build Commands
 
@@ -300,8 +299,8 @@ powershell -ExecutionPolicy Bypass -File scripts/package_release.ps1 -Build
 
 `scripts/package_portable.ps1` uses Qt's official `windeployqt` to gather exactly the
 DLLs/plugins `MViewer.exe` imports, then bundles the matching MSVC C++ runtime
-so the archive runs on a clean Windows install. Prereqs: Qt 6.8.0
-(`msvc2022_64`; release CI installs 6.8.0 for `win64_msvc2022_64`), `windeployqt`, and `makensis` (NSIS) on `PATH`. The package
+so the archive runs on a clean Windows install. Prereqs: Qt 6.12.1
+(`msvc2022_64`; release CI installs 6.12.1 for `win64_msvc2022_64`), `windeployqt`, and `makensis` (NSIS) on `PATH`. The package
 version is read from `build_msvc/version_info.txt` (generated from the CMake
 `project(VERSION)` — the single version source).
 

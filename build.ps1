@@ -16,7 +16,7 @@ Usage:
     .\build.ps1 Test         Build + run tests
     .\build.ps1 Clean        Remove build_msvc/
 
-Qt detection order: Qt6_DIR > QT_ROOT > D:\QT\6.11.1 (legacy fallback).
+Qt detection order: Qt6_DIR > QT_ROOT > D:\QT\6.12.1 (legacy fallback).
 
 "@
     exit 0
@@ -140,25 +140,25 @@ elseif ($env:QT_ROOT) {
     $qtPath = Join-Path $env:QT_ROOT 'msvc2022_64'
     Write-Host "[Qt] `$env:QT_ROOT = $qtPath" -ForegroundColor Cyan
 }
-elseif (Test-Path 'D:\QT\6.11.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake') {
-    $qtPath = 'D:\QT\6.11.1\msvc2022_64'
+elseif (Test-Path 'D:\QT\6.12.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake') {
+    $qtPath = 'D:\QT\6.12.1\msvc2022_64'
     Write-Host "[Qt] Default: $qtPath" -ForegroundColor Cyan
 }
-elseif (Test-Path "$env:USERPROFILE\Qt\6.11.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake") {
-    $qtPath = "$env:USERPROFILE\Qt\6.11.1\msvc2022_64"
+elseif (Test-Path "$env:USERPROFILE\Qt\6.12.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake") {
+    $qtPath = "$env:USERPROFILE\Qt\6.12.1\msvc2022_64"
     Write-Host "[Qt] Default: $qtPath" -ForegroundColor Cyan
 }
-elseif (Test-Path "$env:ProgramFiles\Qt\6.11.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake") {
-    $qtPath = "$env:ProgramFiles\Qt\6.11.1\msvc2022_64"
+elseif (Test-Path "$env:ProgramFiles\Qt\6.12.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake") {
+    $qtPath = "$env:ProgramFiles\Qt\6.12.1\msvc2022_64"
     Write-Host "[Qt] Default: $qtPath" -ForegroundColor Cyan
 }
 else {
     Write-Error @"
 Qt 6 not found. Set one of:
-  `$env:QT_ROOT_DIR  e.g. C:\Qt\6.11.1\msvc2022_64   (install-qt-action@v4 default)
-  `$env:Qt6_DIR      e.g. C:\Qt\6.11.1\msvc2022_64\lib\cmake\Qt6
-  `$env:QT_ROOT      e.g. C:\Qt\6.11.1
-Or install Qt to: D:\QT\6.11.1\msvc2022_64
+  `$env:QT_ROOT_DIR  e.g. C:\Qt\6.12.1\msvc2022_64   (install-qt-action@v4 default)
+  `$env:Qt6_DIR      e.g. C:\Qt\6.12.1\msvc2022_64\lib\cmake\Qt6
+  `$env:QT_ROOT      e.g. C:\Qt\6.12.1
+Or install Qt to: D:\QT\6.12.1\msvc2022_64
 "@
     exit 1
 }

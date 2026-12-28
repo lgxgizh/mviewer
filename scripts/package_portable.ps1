@@ -8,7 +8,7 @@
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts/package_portable.ps1 `
-#       [-BuildDir build_msvc] [-QtDir D:/QT/6.11.1/msvc2022_64] `
+#       [-BuildDir build_msvc] [-QtDir D:/QT/6.12.1/msvc2022_64] `
 #       [-Version 1.0.13] [-OutDir dist]
 #
 # Output: dist/MViewer-<version>-portable.zip

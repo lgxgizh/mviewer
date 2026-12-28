@@ -18,17 +18,17 @@ inline QImage orientThumbnailImage(const QImage &thumb, int orientation)
     switch (orientation)
     {
     case 2:
-        return src.mirrored(true, false);
+        return src.flipped(Qt::Horizontal);
     case 3:
         return src.transformed(QTransform().rotate(180));
     case 4:
-        return src.mirrored(false, true);
+        return src.flipped(Qt::Vertical);
     case 5:
-        return src.mirrored(true, false).transformed(QTransform().rotate(-90));
+        return src.flipped(Qt::Horizontal).transformed(QTransform().rotate(-90));
     case 6:
         return src.transformed(QTransform().rotate(90));
     case 7:
-        return src.mirrored(true, false).transformed(QTransform().rotate(90));
+        return src.flipped(Qt::Horizontal).transformed(QTransform().rotate(90));
     case 8:
         return src.transformed(QTransform().rotate(-90));
     default:

@@ -150,8 +150,12 @@ static QImage applyQtTransformation(const QImage &img, QImageIOHandler::Transfor
         return img;
     if (t == QImageIOHandler::TransformationRotate270)
         return img.transformed(QTransform().rotate(270), Qt::FastTransformation);
-    QImage out = img.mirrored(static_cast<bool>(t & QImageIOHandler::TransformationMirror),
-                              static_cast<bool>(t & QImageIOHandler::TransformationFlip));
+    Qt::Orientations orient;
+    if (t & QImageIOHandler::TransformationMirror)
+        orient |= Qt::Horizontal;
+    if (t & QImageIOHandler::TransformationFlip)
+        orient |= Qt::Vertical;
+    QImage out = orient ? img.flipped(orient) : img;
     if (t & QImageIOHandler::TransformationRotate90)
         out = out.transformed(QTransform().rotate(90), Qt::FastTransformation);
     return out;

@@ -71,7 +71,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
-          version: 6.8.0
+          version: 6.12.1
           arch: win64_msvc2022_64
           modules: qtimageformats
           cache: true
@@ -109,7 +109,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
-          version: 6.8.0
+          version: 6.12.1
           arch: win64_msvc2022_64
           modules: qtimageformats
           cache: true
@@ -168,7 +168,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
-          version: 6.8.0
+          version: 6.12.1
           arch: win64_msvc2022_64
           modules: qtimageformats   # qtiff.dll required for image-based tests
           cache: true
@@ -228,7 +228,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
         with:
-          version: 6.8.0
+          version: 6.12.1
           arch: win64_msvc2022_64
           modules: qtimageformats
           cache: true
