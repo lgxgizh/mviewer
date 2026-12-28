@@ -571,8 +571,15 @@ jobs:
         # generate them here. Pillow is required so JPEG/TIFF fixtures are real
         # (the no-PIL fallback writes invalid placeholder JPEGs Qt cannot decode).
         run: |
-          python -m pip install --quiet --disable-pip-version-check Pillow
-          python testdata/generate_fixtures.py --size 256x256
+          $cmakePy = (Select-String -Path build_msvc/CMakeCache.txt -Pattern '^Python3_EXECUTABLE:FILEPATH=(.+)$' | Select-Object -First 1).Matches.Groups[1].Value
+          if (-not $cmakePy -or -not (Test-Path -LiteralPath $cmakePy)) { $cmakePy = 'python' }
+          Write-Host "Using CMake Python3: $cmakePy"
+          & $cmakePy -m pip install --quiet --disable-pip-version-check Pillow
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $cmakePy testdata/generate_fixtures.py --size 256x256
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $cmakePy testdata/generate_large_fixtures.py --ensure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test (ctest; fails on any failure, incl. perf gate)
         run: |
