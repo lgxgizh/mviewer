@@ -82,7 +82,7 @@ std::vector<uint8_t> makeLargeSyntheticRaw(const QByteArray &smallPreview,
 void writeBytes(const QString &path, const std::vector<uint8_t> &bytes)
 {
     QFile file(path);
-    file.open(QIODevice::WriteOnly);
+    (void)file.open(QIODevice::WriteOnly);
     file.write(reinterpret_cast<const char *>(bytes.data()), static_cast<qint64>(bytes.size()));
     file.close();
 }
@@ -211,7 +211,7 @@ int main(int argc, char **argv)
         QTemporaryDir dir;
         const QString path = dir.path() + "/truncated.cr2";
         QFile file(path);
-        file.open(QIODevice::WriteOnly);
+        (void)file.open(QIODevice::WriteOnly);
         QByteArray prefix(32u * 1024u * 1024u, '\x5a');
         file.write(prefix);
         file.write(QByteArray::fromHex("ffd8ffe000104a464946000101"));

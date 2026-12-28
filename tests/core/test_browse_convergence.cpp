@@ -88,7 +88,7 @@ static void testSortKeysOncePerFile()
     {
         const std::string p = tmp.path().toStdString() + "/img" + std::to_string(i) + ".dng";
         QFile f(QString::fromStdString(p));
-        f.open(QIODevice::WriteOnly);
+        (void)f.open(QIODevice::WriteOnly);
         f.close();
         paths.push_back(p);
     }
@@ -148,7 +148,7 @@ static void testMetadataIndexer()
     {
         const std::string p = tmp.path().toStdString() + "/img" + std::to_string(i) + ".dng";
         QFile f(QString::fromStdString(p));
-        f.open(QIODevice::WriteOnly);
+        (void)f.open(QIODevice::WriteOnly);
         f.close();
         paths.push_back(p);
     }

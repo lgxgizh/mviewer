@@ -98,7 +98,7 @@ static void testProgressiveScanOrder()
         // Unpadded numbers: directory/lexicographic order differs from the
         // natural order the finished scan sorts by.
         QFile f(QDir(dir.path()).filePath(QStringLiteral("img%1.jpg").arg(i)));
-        f.open(QIODevice::WriteOnly);
+        (void)f.open(QIODevice::WriteOnly);
     }
     ThumbnailPanel panel;
     panel.resize(600, 400);

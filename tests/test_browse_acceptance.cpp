@@ -488,7 +488,7 @@ void testDegradedInputs(QTemporaryDir &tmp)
         const QString good = writePng(dir, "good.png", QColor(1, 2, 3));
         const QString bad = dir.filePath("bad.png");
         QFile f(bad);
-        f.open(QIODevice::WriteOnly);
+        (void)f.open(QIODevice::WriteOnly);
         const char payload[] = "\x89PNG\r\n\x1a\n this is not a png payload";
         f.write(payload, static_cast<qint64>(sizeof(payload) - 1));
         f.close();
