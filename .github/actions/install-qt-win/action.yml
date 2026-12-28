@@ -89,3 +89,20 @@ runs:
         "QT_ROOT_DIR=$qtRoot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
         "Qt6_DIR=$qtRoot\lib\cmake\Qt6" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
         "$qtRoot\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+        # Match jurplel/install-qt-action's side effect of putting the newest
+        # toolcache Python on PATH so `pip install Pillow` and CMake's
+        # FindPython3 (used by large_fixture_gate) select the same interpreter.
+        $pyRoot = 'C:\hostedtoolcache\windows\Python'
+        if (Test-Path -LiteralPath $pyRoot) {
+          $latest = Get-ChildItem -LiteralPath $pyRoot -Directory |
+            Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' } |
+            Sort-Object { [version]$_.Name } -Descending |
+            Select-Object -First 1
+          if ($latest) {
+            $x64 = Join-Path $latest.FullName 'x64'
+            if (Test-Path -LiteralPath (Join-Path $x64 'python.exe')) {
+              "$x64" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+              "$x64\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            }
+          }
+        }
