@@ -1,6 +1,6 @@
 //
 // Copyright (c) 2026 mviewer project. All rights reserved.
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 //
 // One place that decides "which digit did the user press" for shortcuts.
 // With Shift held, Windows reports the shifted symbol (Shift+1 -> Key_Exclam,

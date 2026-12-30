@@ -1,6 +1,6 @@
 //
 // Copyright (c) 2026 mviewer project. All rights reserved.
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 //
 // Keeps per-file metadata attached to a file when it changes path: the
 // recently-viewed entry, a plain .raw parameter override, and the app's own

@@ -7,7 +7,7 @@
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](https://isocpp.org/)
 [![Qt](https://img.shields.io/badge/Qt-6.12.1_LTS_Widgets-green.svg)](https://www.qt.io/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey.svg)]()
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![CI](https://github.com/lgxgizh/mviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/lgxgizh/mviewer/actions)
 
 ---
@@ -357,4 +357,4 @@ The application icon master is `resources/mviewer.svg`. `scripts/make_app_icon.p
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT + NO CLAUDE License (MITNC-1.0) — source-available (not OSI Open Source); see [LICENSE](LICENSE) for details.

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Switched the project license from MIT to the frozen **MIT + NO CLAUDE License (MITNC-1.0)** (`LicenseRef-MITNC-1.0`; see [LICENSE](LICENSE) and ADR 043). Third-party upstream notices (such as `resources/icons/LICENSE-lucide`) remain unchanged.
+
 ## [1.0.243] - 2026-12-28
 
 ### Changed

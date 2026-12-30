@@ -90,4 +90,4 @@ Please use GitHub Issues. Include:
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the MIT License.
+By contributing, you agree that your contributions will be licensed under the MIT + NO CLAUDE License (MITNC-1.0).

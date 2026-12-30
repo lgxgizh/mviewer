@@ -1,6 +1,6 @@
 //
 // Copyright (c) 2026 mviewer project. All rights reserved.
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 //
 // RecentStore — recently-viewed path list (review P1-1, step 2a). Kept so the
 // filter still works after rating/label/flag/tag UI is gone. One UTF-8 path

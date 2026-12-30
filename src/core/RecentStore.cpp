@@ -1,6 +1,6 @@
 //
 // Copyright (c) 2026 mviewer project. All rights reserved.
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 //
 #include "RecentStore.h"
 
